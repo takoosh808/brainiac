@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityClaimShown, probeSide, regionEffect, blockMean, pulseWindowSec, litGroups, pointId, summary, type PresetLite } from "./model";
+import { activityClaimShown, probeText, probeSide, regionEffect, blockMean, pulseWindowSec, litGroups, pointId, summary, type PresetLite } from "./model";
 
 const preset: PresetLite = {
   axes: [{ id: "sev", values: [0, 0.2, 0.4, 0.6, 0.8, 1] }],
@@ -82,6 +82,31 @@ describe("probeSide", () => {
   });
 });
 
+describe("probeText", () => {
+  const say = (c: Parameters<typeof probeText>[0], step = 3) => probeText(c, preset, step).join(" ");
+  it("mentions weakened connections only at settings that weaken some", () => {
+    const c = { status: "responds", d: 3 } as const;
+    expect(say(c, 0)).not.toContain("ALS");
+    expect(say(c, 2)).toContain("changes only the motor areas");
+    expect(say(c, 2)).not.toContain("weakened");
+    expect(say(c, 3)).toContain("weakened connections");
+  });
+  it("gives the number with the by-construction, calibration and severity caveats", () => {
+    const t = say({ status: "responds", d: 3.46 });
+    expect(t).toContain("rose by 3.5 times a second");
+    expect(t).toContain("goes up almost anywhere you place the probe");
+    expect(t).toContain("has been checked against experiments on people");
+    expect(t).toContain("were not tested and may be noise");
+  });
+  it("gives no number for any other status", () => {
+    expect(probeText({ status: "no_reliable_response" }, preset, 0)).toEqual(["Magnetic pulses: the model showed no reliable response here."]);
+    expect(probeText({ status: "unstable" }, preset, 0)).toEqual(["Magnetic pulses: the model did not behave reliably with pulses here, so we show no result."]);
+  });
+  it("never uses the words banned by ADR 0009", () => {
+    for (const c of [{ status: "responds", d: 1 }, { status: "no_reliable_response" }, { status: "unstable" }] as const) for (let step = 0; step <= 5; step++) expect(say(c, step)).not.toMatch(BANNED);
+  });
+});
+
 describe("regionEffect", () => {
   const base = { preset, stim: "none" as const, side: "L" as const, healthy: 2.2, als: 3.8, pulse: 5.4 };
   const say = (region: string, step: number, o: object = {}) => regionEffect({ ...base, region, step, ...o }).join(" ");
@@ -109,6 +134,9 @@ describe("regionEffect", () => {
     expect(t).toContain("halves");
   });
   it("says when a later group's connections will be weakened", () => {
+    expect(say("Rectus_L", 2)).toContain("It has not done that at this setting");
+    expect(say("Rectus_L", 3)).toContain("connections to the lit areas are already halved");
+    expect(say("Rectus_L", 3)).not.toContain("has not done that");
     expect(say("Rectus_L", 3)).toContain("from severity setting 5");
     expect(say("Rectus_L", 5)).toContain("halves");
   });

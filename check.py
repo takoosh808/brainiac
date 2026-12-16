@@ -48,6 +48,7 @@ CHECKS = [
     ("stimulation (B-6): pure tests", [[PY, "tests/test_stimulation.py"]], ROOT),
     ("stimulation (B-6): pulses land in neurolib", [[PY, "tests/test_pulse_landing.py"]], ROOT),
     ("measures (P-1)", [[PY, "tests/test_measures.py"]], ROOT),
+    ("probe rules and table (P-7)", [[PY, "tests/test_probe.py"]], ROOT),
     ("web page rules (P-3)", [[NPM, "run", "-s", "test"]], ROOT / "web"),
     ("precompute shapes (P-2)", [[PY, "tests/test_precompute.py"]], ROOT),
     ("spike imports resolve", local_imports_resolve, SPIKE),

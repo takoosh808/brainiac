@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { loadAtlas, loadCore, type Atlas, type PresetFull, type PresetsFile, type RegionInfo } from "./data";
-import { activityClaimShown, litGroups, pointId, probeSide, pulseWindowSec, regionEffect, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
+import { loadAtlas, loadCore, loadProbe, type Atlas, type ProbeTable, type PresetFull, type PresetsFile, type RegionInfo } from "./data";
+import { activityClaimShown, litGroups, pointId, probeSide, probeText, pulseWindowSec, regionEffect, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
 import { Chart } from "./Results";
 import Citations from "./Citations";
 import type { BrainView, Glow } from "./Brain3D";
@@ -40,6 +40,8 @@ export default function App() {
     return () => removeEventListener("keydown", esc);
   }, [picked]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
+  const [probeData, setProbeData] = useState<ProbeTable | "loading" | "failed">("loading");
+  const table = typeof probeData === "string" ? null : probeData;
   const [error, setError] = useState<string | null>(null);
   const [init] = useState(fromUrl);
   const [step, setStep] = useState(init.step), [gap, setGap] = useState(init.gap);
@@ -56,6 +58,7 @@ export default function App() {
     loadCore().then(setCore, (e) => setError(String(e)));
     void import("./Brain3D"); // start the 3D code alongside the shapes, not after them
     loadAtlas().then(setAtlas, () => setAtlas(null));
+    loadProbe().then(setProbeData, () => setProbeData("failed"));
   }, []);
   useEffect(() => { if (location.hash === "#/results") document.getElementById("results")?.scrollIntoView(); }, [route, core]);
 
@@ -64,10 +67,10 @@ export default function App() {
     const lit = litGroups(core.preset, step), glow = new Map<string, Glow>();
     lit.stages.forEach((s) => s.regions.forEach((r) => glow.set(r, { color: COL[s.id], level: 1 })));
     lit.drive?.regions.forEach((r) => glow.set(r, { color: COL.drive, level: lit.drive!.level }));
-    const pulse = stim === "tms" ? targetName(side) : null;
+    const pulse = stim === "tms" ? targetName(side) : probing && probe && table?.steps[step][probe]?.status === "responds" ? probe : null;
     if (pulse && !glow.has(pulse)) glow.set(pulse, { color: COL.drive, level: 1 });
     return { glow, pulse, selected: picked, gap, yaw: init.side === "L" ? 1.0 : -1.0 };
-  }, [core, step, stim, side, gap, picked, init]);
+  }, [core, step, stim, side, gap, picked, init, probing, probe, table]);
 
   if (error) return <p className="page">The data could not be loaded ({error}). Reload the page to try again.</p>;
   if (!core || !view) return <p className="page">Loading the model results…</p>;
@@ -80,12 +83,14 @@ export default function App() {
   const evoked = (s: number) => P(s, "tms").metrics.evoked_window_rate_hz![idx] - P(s, "none").metrics.evoked_window_rate_hz![idx];
   const area = side === "L" ? "left" : "right", claim = activityClaimShown(preset, step);
   const lit = litGroups(preset, step), tms = preset.stimulation?.tms;
+  // Motor areas keep their ADR 0008 results; the table answers for the other 78.
+  const cell = probing && probe && !probeSide(probe) ? table?.steps[step][probe] : undefined;
   const text = summary({ preset, step, stim, side, healthy: act(0), als: act(step), pulse: evoked(step) });
-  const label = `3D wireframe brain. ${step === 0 ? "Nothing is highlighted: healthy baseline." : claim ? "The motor areas are highlighted as more active." : "Groups of areas with weakened connections are highlighted."}${stim === "tms" ? ` The ${area} motor area is pulsing.` : ""}`;
+  const label = `3D wireframe brain. ${step === 0 ? "Nothing is highlighted: healthy baseline." : claim ? "The motor areas are highlighted as more active." : "Groups of areas with weakened connections are highlighted."}${view.pulse ? ` Pulsing: ${nameOf(view.pulse)}.` : ""}`;
   const keys: [string, string, string, boolean][] = [
     ["drive", "Motor areas", "more active", lit.drive !== null],
     ...preset.mechanism.stages.map((g, k): [string, string, string, boolean] => [g.id, `Group ${k + 1}`, "links weakened", lit.stages.some((s) => s.id === g.id)]),
-    ["stim", "Pulsing white", "pulse target", stim === "tms"],
+    ["stim", "Pulsing white", "pulse target", view.pulse !== null],
   ];
   const colour = (k: string) => (k === "stim" ? "#fff" : `#${COL[k].toString(16).padStart(6, "0")}`);
 
@@ -101,7 +106,7 @@ export default function App() {
         </nav>
       </header>
 
-      {route === "citations" ? <Citations presets={presets} preset={preset} info={info} /> : (
+      {route === "citations" ? <Citations presets={presets} preset={preset} info={info} table={table} /> : (
         <>
           <main id="top">
             <Suspense fallback={<div className="loading">Loading the 3D brain…</div>}>
@@ -117,7 +122,7 @@ export default function App() {
                     <h3>What it does</h3>
                     <p>{about.does} <a href={about.source} target="_blank" rel="noreferrer">Source</a></p>
                     <h3>Right now</h3>
-                    {probing && picked === probe && !probeSide(probe) && <p>Magnetic probe: we haven't simulated pulses in this area yet, so there is no result to show. So far the probe has results for the left and right motor areas.</p>}
+                    {probing && picked === probe && !probeSide(probe) && (cell ? probeText(cell, preset, step) : [probeData === "loading" ? "Magnetic probe: loading the result for this area…" : "Magnetic probe: the result for this area could not be loaded. Reload the page to try again."]).map((t) => <p key={t}>{t}</p>)}
                     {regionEffect({ preset, region: picked, step, stim, side, healthy: val(0), als: val(step), pulse: evoked(step) }).map((t) => <p key={t}>{t}</p>)}
                   </section>
                 );
@@ -150,7 +155,7 @@ export default function App() {
                 <div className="seg">
                   <button className="btn" aria-pressed={probing} onClick={() => { setProbing(!probing); setProbe(probing ? null : picked); }}>{probing ? "Magnetic probe: on" : "Magnetic probe: off"}</button>
                 </div>
-                {probing && <p className="probe" role="status">{probe ? `Probing: ${nameOf(probe)}${probeSide(probe) ? "" : " (not simulated yet)"}` : "Click a spot on the brain to place the probe, or choose an area below."}</p>}
+                {probing && <p className="probe" role="status">{probe ? `Probing: ${nameOf(probe)}${probeSide(probe) || cell ? "" : probeData === "loading" ? " (loading)" : " (could not be loaded)"}` : "Click a spot on the brain to place the probe, or choose an area below."}</p>}
               </fieldset>
               <div>
                 <label className="lab" htmlFor="pick">{probing ? "Place the probe" : "Learn about an area"}</label>

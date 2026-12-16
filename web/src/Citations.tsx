@@ -1,4 +1,4 @@
-import type { Citation, PresetFull, PresetsFile, RegionInfo } from "./data";
+import type { Citation, PresetFull, PresetsFile, ProbeTable, RegionInfo } from "./data";
 
 const Cite = ({ c }: { c: Citation }) => (
   <li>
@@ -10,8 +10,9 @@ const Cite = ({ c }: { c: Citation }) => (
 const List = ({ items }: { items: string[] }) => <ul>{items.map((s, i) => <li key={i}>{s}</li>)}</ul>;
 
 /** The science text comes from content/presets.yaml and content/region_info.yaml. */
-export default function Citations({ presets, preset, info }: { presets: PresetsFile; preset: PresetFull; info: RegionInfo }) {
+export default function Citations({ presets, preset, info, table }: { presets: PresetsFile; preset: PresetFull; info: RegionInfo; table: ProbeTable | null }) {
   const tms = preset.stimulation?.tms;
+  const cells = table?.steps.flatMap((s) => Object.values(s)) ?? [], count = (k: string) => cells.filter((c) => c.status === k).length;
   return (
     <main className="page">
       <h1>Sources and simplifications</h1>
@@ -23,6 +24,12 @@ export default function Citations({ presets, preset, info }: { presets: PresetsF
       <ul>{preset.citations.map((c, i) => <Cite key={i} c={c} />)}</ul>
       <h2>Magnetic pulses</h2>
       {tms && <><ul>{tms.citations.map((c, i) => <Cite key={i} c={c} />)}</ul><h2>What we simplified in the pulses</h2><List items={tms.simplifications} /></>}
+      {table && <>
+        <h2>The magnetic probe on other areas</h2>
+        <p>We ran the same pulses in all 80 areas at all 6 severity settings, with a pass or fail test written down before the runs. Of {cells.length} combinations of area and setting, {count("responds")} showed a response that held up on fresh runs, {count("no_reliable_response")} showed no reliable response and {count("unstable")} did not behave reliably.</p>
+        <p><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice.</p>
+        <p>Most areas respond because the pulse puts current directly into them. This count says nothing about which brain areas respond to real magnetic stimulation. The ones that did not pass are scattered and change from one severity setting to the next, so some are probably chance failures of the test.</p>
+      </>}
       <h2>What we simplified in ALS</h2>
       <List items={preset.simplifications} />
       <h2>What the model leaves out</h2>

@@ -56,6 +56,20 @@ export function summary(a: { preset: PresetLite; step: number; stim: Stim; side:
   return out;
 }
 
+/** One cell of content/probe/als.json. The status is decided in pipeline/probe.py (ADR 0011); the page only words it. */
+export type ProbeCell = { status: "responds"; d: number } | { status: "no_reliable_response" | "unstable" };
+export function probeText(c: ProbeCell, preset: PresetLite, step: number): string[] {
+  const now = preset.mechanism.steps[step];
+  const als = now.weakened_stages.length ? " At this setting, ALS in the model reaches this area only through overactive motor areas and weakened connections."
+    : now.drive_k > 0 ? " At this setting the model changes only the motor areas, so ALS can reach this area only through its connections to them." : "";
+  if (!("d" in c)) return [c.status === "unstable" ? "Magnetic pulses: the model did not behave reliably with pulses here, so we show no result." : "Magnetic pulses: the model showed no reliable response here."];
+  return [
+    `Magnetic pulses: they are going into this area. In the model, its activity rose by ${c.d.toFixed(1)} times a second during and just after each burst.`,
+    "In the model, every brain area is built from the same simulated neurons, and the pulse adds current straight into this area. So its activity goes up almost anywhere you place the probe. Differences between areas come only from their connections. The pulse strength was chosen for the motor area and reused here unchanged. None of this has been checked against experiments on people.",
+    `Changes as you move the severity slider were not tested and may be noise.${als}`,
+  ];
+}
+
 /** Mean of consecutive blocks of n samples; a short tail is dropped. */
 export function blockMean(v: number[], n: number): number[] {
   const out: number[] = [];
@@ -81,7 +95,12 @@ export function regionEffect(a: { preset: PresetLite; region: string; step: numb
     if (driven && activityClaimShown(a.preset, a.step)) out.push(`In the model it fires ${f(a.als)} times a second, against ${f(a.healthy)} when healthy.`);
     // shortcut: "halves" is mechanism.keep = 0.5, asserted in scripts/prepare-data.mjs; derive the word if a preset uses another value
     if (stage && now.weakened_stages.includes(stage.id)) out.push("ALS: at this setting the model halves the strength of this area's connections. A connection to another weakened area keeps a quarter of its strength.");
-    else if (stage) out.push(`ALS: the model weakens this area's connections from severity setting ${m.steps.findIndex((s) => s.weakened_stages.includes(stage.id))}. It has not done that at this setting.`);
+    else if (stage) {
+      const from = m.steps.findIndex((s) => s.weakened_stages.includes(stage.id));
+      out.push(now.weakened_stages.length
+        ? `ALS: at this setting this area's connections to the lit areas are already halved. The model weakens the rest of its connections from severity setting ${from}.`
+        : `ALS: the model weakens this area's connections from severity setting ${from}. It has not done that at this setting.`);
+    }
     else if (!driven) out.push(`ALS: ${now.weakened_stages.length ? "the model does not target this area. Its connections to the lit areas are halved at this setting." : "the model does not change this area at this setting."} This does not mean ALS leaves it alone in people.`);
     if (!(driven && activityClaimShown(a.preset, a.step))) out.push("We make no claim about how this area's activity changes at this setting.");
   }

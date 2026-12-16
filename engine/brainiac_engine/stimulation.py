@@ -30,6 +30,15 @@ def run_inputs(p: dict, step: int, stim: str, target: str | None, baseline: dict
         return RunInputs(c.ext_exc_current, c.ext_inh_current, c.keep)
     if target not in target_values:
         raise ValueError(f"target {target!r} is not in {target_values}")
+    return _with_pulses(p, c, target, baseline, startind, steps)
+
+
+def probe_inputs(p: dict, step: int, target: str, baseline: dict, startind: int, steps: int) -> RunInputs:
+    """Inputs for a probe run on any region (ADR 0011). The shipped grid goes through run_inputs, which keeps its axis check."""
+    return _with_pulses(p, model_change(p, step, baseline), target, baseline, startind, steps)
+
+
+def _with_pulses(p: dict, c, target: str, baseline: dict, startind: int, steps: int) -> RunInputs:
     w = p["stimulation"]["tms"]
     dt, node = baseline["params"]["dt"], indices([target])[0]
     width = int(round(w["pulse_width_ms"] / dt))

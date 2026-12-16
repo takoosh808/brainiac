@@ -1,5 +1,5 @@
 import type { PresetLite, Shard } from "./model";
-import { severities } from "./model";
+import { severities, type ProbeCell } from "./model";
 
 export interface Citation { kind: string; text: string; doi?: string; note?: string }
 export interface PresetFull extends PresetLite {
@@ -19,6 +19,9 @@ const json = async <T,>(url: string): Promise<T> => {
 };
 
 /** The core app needs only presets and the six shards (about 0.4 MB). Fetched in parallel. */
+export type ProbeTable = { steps: Record<string, ProbeCell>[] };
+export const loadProbe = () => json<ProbeTable>("data/probe.json");
+
 export async function loadCore(): Promise<{ preset: PresetFull; presets: PresetsFile; shards: Shard[]; info: RegionInfo }> {
   const [presets, info] = await Promise.all([json<PresetsFile>("data/presets.json"), json<RegionInfo>("data/region_info.json")]);
   const preset = presets.presets.find((p) => p.id === "als")!;

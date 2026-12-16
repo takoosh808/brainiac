@@ -29,4 +29,7 @@ const { regions } = yaml.load(fs.readFileSync(path.join(root, "content", "region
 const bad = regions.filter((r) => { const e = info[r.replace(/_[LR]$/, "")]; return !(e?.name && e.does && e.source?.startsWith("https://")); });
 if (bad.length) throw new Error(`region_info.yaml needs name, does and an https source for: ${bad.join(", ")}`);
 fs.writeFileSync(path.join(out, "region_info.json"), JSON.stringify(info));
+// Optional: the site works without it and says the area is not simulated yet (ADR 0011).
+const probe = path.join(root, "content", "probe", "als.json");
+if (fs.existsSync(probe)) fs.copyFileSync(probe, path.join(out, "probe.json"));
 console.log(`prepared ${shards.length} shards, atlas, presets.json -> web/public/data`);
