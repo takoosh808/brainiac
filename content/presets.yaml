@@ -1,0 +1,167 @@
+# Single source of truth for disorder presets. Shape: content/schemas/presets.schema.json,
+# generated from packages/learning/src/contracts/preset.ts. Region names: content/regions.yaml.
+# Validate: spike/.venv/Scripts/python pipeline/validate.py
+schema: presets/1
+
+baseline:
+  id: evo0
+  adr: "0006"
+  source: >-
+    neurolib examples/example-2.2-evolution-brain-network-aln-resting-state-fit.ipynb, cell 16,
+    commit 31cb3914a2809e5151da299ff6551449a7d5135a; neurolib 0.6.2
+  params:
+    mue_ext_mean: 0.1557
+    mui_ext_mean: 0.08049
+    b: 96.18
+    sigma_ou: 0.05687
+    Ke_gl: 222.8
+    signalV: 354.9
+    dt: 0.2
+  caveats:
+    - >-
+      The healthy settings are not peer-reviewed. A search program found them by testing many short, 12-second
+      simulations, and an example notebook printed the result. No published table lists them.
+    - >-
+      In this model, signals travel between brain areas almost instantly, in under a thousandth of a second. The
+      search program picked a signal speed faster than real nerve fibers carry signals, so the delays seen in real
+      brains are missing.
+    - >-
+      In the healthy model, every brain area's activity comes in short, irregular bursts, about 5 times per second.
+      These bursts come from how the model is built. They are not meant to match any real brain rhythm.
+  citations:
+    - kind: software  # the simulator; the values come from the notebook in `source`, not from this paper
+      text: >-
+        Cakan C, Jajcay N, Obermayer K. neurolib: a simulation framework for whole-brain neural mass modeling.
+        Cognitive Computation 2023;15:1132-1152.
+      doi: 10.1007/s12559-021-09931-9
+    - kind: background
+      text: >-
+        Liewald D, Miller R, Logothetis N, Wagner H-J, Schüz A. Distribution of axon diameters in cortical white
+        matter: an electron-microscopic study on three human brains and a macaque. Biol Cybern 2014;108(5):541-557.
+      doi: 10.1007/s00422-014-0626-2
+      note: >-
+        Cited for the cortical conduction speeds it summarizes from other studies (up to about 27 m/s in monkey cortex),
+        far below the model's 354.9 m/s.
+
+presets:
+  - id: als
+    name: ALS (amyotrophic lateral sclerosis)
+    description: >-
+      Motor areas of the brain become overactive, and at higher severity more brain areas lose
+      connections, in an order taken from studies of brain tissue.
+    axes:
+      - id: sev
+        values: [0, 0.2, 0.4, 0.6, 0.8, 1.0]
+      - id: stim
+        values: [none, tms]  # v0.1: TMS-style only (ADR 0008)
+      - id: target
+        values: [Precentral_L, Precentral_R]
+    mechanism:
+      kind: als
+      drive_regions: [Precentral_L, Precentral_R]
+      keep: 0.5
+      stages:
+        - id: I
+          regions: [Precentral_L, Precentral_R, Frontal_Sup_2_L, Frontal_Sup_2_R,
+                    Supp_Motor_Area_L, Supp_Motor_Area_R, Frontal_Sup_Medial_L, Frontal_Sup_Medial_R]
+        - id: II
+          regions: [Frontal_Mid_2_L, Frontal_Mid_2_R]
+        - id: III
+          regions: [Frontal_Med_Orb_L, Frontal_Med_Orb_R, Rectus_L, Rectus_R,
+                    OFCmed_L, OFCmed_R, OFCant_L, OFCant_R, OFCpost_L, OFCpost_R, OFClat_L, OFClat_R,
+                    Postcentral_L, Postcentral_R]
+      # One entry per severity value. Step 0 is the healthy baseline.
+      steps:
+        - {drive_k: 0.0, weakened_stages: []}
+        - {drive_k: 0.5, weakened_stages: []}
+        - {drive_k: 1.0, weakened_stages: []}
+        - {drive_k: 1.0, weakened_stages: [I]}
+        - {drive_k: 1.0, weakened_stages: [I, II]}
+        - {drive_k: 1.0, weakened_stages: [I, II, III]}
+    stimulation:  # ADR 0008. The strength and pulse width are labelled simplifications, set by the pre-registered ladder.
+      tms:
+        kind: itbs
+        start_ms: 4000
+        bursts: 10
+        burst_every_ms: 200
+        pulses_per_burst: 3
+        pulse_every_ms: 20
+        pulse_width_ms: 5
+        amplitude_x_mue: 8   # 8 x the baseline mue_ext_mean = 1.246 mV/ms
+        evoked_window_ms: 60
+        simplifications:
+          - >-
+            The pattern (bursts of 3 pulses, 5 bursts a second, for 2 seconds) follows a published intermittent
+            theta-burst protocol. Everything else about real TMS is not modelled: the coil, the magnetic field,
+            and any lasting after-effect, because the model has no plasticity.
+          - >-
+            Each pulse lasts 5 ms. Real TMS pulses are shorter than 1 ms, but pulses that brief did not register
+            in the model in the pre-registered test.
+          - >-
+            The strength is the weakest level that reliably showed an effect in the model. It is our choice and is
+            not converted from clinical units.
+        citations:
+          - kind: background
+            text: >-
+              Huang YZ, Edwards MJ, Rounis E, Bhatia KP, Rothwell JC. Theta burst stimulation of the human motor
+              cortex. Neuron 2005;45(2):201-206.
+            doi: 10.1016/j.neuron.2004.12.033
+            note: Cited for the burst pattern only (3 pulses at 50 Hz every 200 ms). Checked against the full text.
+          - kind: software
+            text: >-
+              Cakan C, Obermayer K. Biophysically grounded mean-field models of neural populations under
+              electrical stimulation. PLOS Comput Biol 2020;16(4):e1007822.
+            doi: 10.1371/journal.pcbi.1007822
+            note: Cited for where and in what units stimulation enters the model. Not cited for the strength.
+          - kind: supporting
+            text: >-
+              Momi D, Wang Z, Griffiths JD. eLife 2023;12:e83232.
+            doi: 10.7554/eLife.83232
+            note: Supports representing TMS as brief extra input to the stimulated regions. Not cited for the strength.
+    expected_signature:
+      text: >-
+        The motor regions' activity rises at the two lowest severity steps, more at the second.
+        No claim about rhythms, about spread over time, or about changes in connected areas.
+      test: spike/als_rate_check.py  # shortcut: spike script, not a CI test; move to tests/signatures/ in B-5
+    caveat: >-
+      This model shows only the brain part of ALS. ALS also harms nerve cells in the brainstem and spinal
+      cord that move muscles. Those, and some deep brain areas, are not in this model. We chose how much
+      extra activity and lost wiring to add. They are not measurements from patients. Which areas are
+      affected, and in what order, comes from studies of brain tissue after death.
+    simplifications:
+      - >-
+        The size of the overactivity is illustrative. The source review gives no magnitudes, so the extra
+        input is a multiple of the model's own background input.
+      - >-
+        The size of the connection loss is illustrative. No source reports one. A connection keeps half its
+        strength if one end is affected, and a quarter if both ends are.
+      - >-
+        Which regions are affected follows published pathology stages from tissue taken after death at one
+        point in time. Their order is inferred, not observed. The model does not simulate the spread itself.
+      - >-
+        The overactivity does not decline. Some studies report reduced excitability later in the disease;
+        the model does not include that.
+    citations:
+      - kind: primary
+        text: >-
+          Meier JM et al. Connectome-based propagation model in amyotrophic lateral sclerosis.
+          Ann Neurol 2020;87(5):725-738.
+        doi: 10.1002/ana.25706
+      - kind: supporting
+        text: >-
+          Brettschneider J et al. Stages of pTDP-43 pathology in amyotrophic lateral sclerosis.
+          Ann Neurol 2013;74(1):20-38.
+        doi: 10.1002/ana.23937
+      - kind: background
+        text: >-
+          Brunet A et al. Cortical circuit dysfunction as a potential driver of amyotrophic lateral
+          sclerosis. Front Neurosci 2020.
+        doi: 10.3389/fnins.2020.00363
+      - kind: background
+        text: >-
+          Bhattarai A et al. Network diffusion model predicts neurodegeneration in limb-onset amyotrophic
+          lateral sclerosis. PLOS ONE 2022.
+        doi: 10.1371/journal.pone.0272736
+        note: >-
+          Found the best starting regions outside motor cortex. Not cited as support for spread starting
+          in motor cortex.

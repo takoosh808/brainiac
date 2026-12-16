@@ -1,0 +1,11 @@
+node 0 time above 10 Hz at +1.0: 0.254 (F4/F5 rate-confounded if > 0.5)
+F1: medians healthy 9.00  +0.5 14.00  +1.0 14.50  ALS2 13.50
+    S1 True  S2 stable regions healthy 0.01 +1.0 0.03 ALS2 0.00 False  S3 node0 +1.0 +11.60 SE 2.17 True  S4 False  S5 True (node0 12.25/22.85/23.85)  => FAIL
+F2: medians healthy 9.00  +0.5 13.50  +1.0 12.50  ALS2 10.00
+    S1 True  S2 stable regions healthy 0.03 +1.0 0.23 ALS2 0.11 False  S3 node0 +1.0 +14.05 SE 1.87 True  S4 True  S5 True (node0 9.85/22.50/23.90)  => FAIL
+F4: medians healthy 5.25  +0.5 6.25  +1.0 7.25  ALS2 5.88
+    S1 True  S2 stable regions healthy 1.00 +1.0 1.00 ALS2 1.00 True  S3 node0 +1.0 +15.24 SE 0.08 True  S4 True  S5 True (node0 5.78/15.16/21.01)  => PASS
+F5: medians healthy 4.54  +0.5 6.29  +1.0 8.87  ALS2 5.90
+    S1 True  S2 stable regions healthy 0.51 +1.0 0.40 ALS2 0.23 False  S3 node0 +1.0 +16.95 SE 0.66 True  S4 True  S5 True (node0 5.35/20.26/22.29)  => FAIL
+choice: F4
+diagnostic: within-run SD 4.37 Hz, between-seed SD 4.63 Hz, ratio 0.94 => hops within a run; healthy 8 s F1 counts <6: 256  6-11: 318  >11: 226

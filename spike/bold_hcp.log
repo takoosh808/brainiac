@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\takoo\brainiac\spike\bold_check.py", line 14, in <module>
+    t = time.perf_counter(); m.run(bold=True); dt = time.perf_counter() - t
+                             ~~~~~^^^^^^^^^^^
+  File "C:\Users\takoo\brainiac\spike\.venv\Lib\site-packages\neurolib\models\model.py", line 227, in run
+    self.integrate(append_outputs=append, simulate_bold=bold)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\takoo\brainiac\spike\.venv\Lib\site-packages\neurolib\models\model.py", line 267, in integrate
+    t, *variables = self.integration(self.params)
+                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\takoo\brainiac\spike\.venv\Lib\site-packages\neurolib\models\aln\timeIntegration.py", line 225, in timeIntegration
+    ext_inh_current = mu.adjustArrayShape(params["ext_inh_current"], rates_exc)
+  File "C:\Users\takoo\brainiac\spike\.venv\Lib\site-packages\neurolib\utils\model_utils.py", line 39, in adjustArrayShape
+    original = np.tile(original, (1, rep_x))
+  File "C:\Users\takoo\brainiac\spike\.venv\Lib\site-packages\numpy\lib\_shape_base_impl.py", line 1245, in tile
+    c = c.reshape(-1, n).repeat(nrep, 0)
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.79 GiB for an array with shape (240010080, 1) and data type float64

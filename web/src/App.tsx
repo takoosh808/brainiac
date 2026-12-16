@@ -1,0 +1,184 @@
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { loadAtlas, loadCore, type Atlas, type PresetFull, type PresetsFile } from "./data";
+import { activityClaimShown, litGroups, pointId, pulseWindowSec, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
+import { Chart } from "./Results";
+import Citations from "./Citations";
+import type { BrainView, Glow } from "./Brain3D";
+import Logo from "./Logo";
+
+// Loaded on demand: the 3D code is the heaviest part and the text and numbers do not need it.
+const Brain3D = lazy(() => import("./Brain3D"));
+
+const COL: Record<string, number> = { drive: 0xc8f31d, I: 0xffe600, II: 0x2cff4a, III: 0x00ffd0 };
+const FRIENDLY: [string, string][] = [["Precentral", "Motor area"], ["Postcentral", "Touch area"], ["Supp_Motor", "Movement-planning area"], ["Frontal_Sup_Medial", "Front-middle area"], ["Frontal_Sup", "Upper front area"], ["Frontal_Mid", "Middle front area"], ["Frontal_Med_Orb", "Underside of the front"], ["Rectus", "Underside of the front"], ["OFC", "Underside of the front"]];
+const nameOf = (n: string) => {
+  const side = n.endsWith("_L") ? "left" : "right", b = n.replace(/_[LR]$/, ""), f = FRIENDLY.find((x) => b.startsWith(x[0]));
+  return `${f ? f[1] : `Other area (${b.replace(/_/g, " ").toLowerCase()})`}, ${side}`;
+};
+const QUICK: [string, number][] = [["Healthy", 0], ["Mild", 2], ["Moderate", 3], ["Severe", 5]];
+const f1 = (x: number) => x.toFixed(1);
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function useRoute() {
+  const [h, setH] = useState(location.hash);
+  useEffect(() => { const on = () => setH(location.hash); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
+  return h.startsWith("#/citations") ? "citations" : "sim";
+}
+
+/** Shareable state: ?s=3&stim=tms&side=R&gap=40. Anything out of range is ignored. */
+function fromUrl() {
+  const q = new URLSearchParams(location.search), n = (k: string, lo: number, hi: number, d: number) => { const v = Number(q.get(k)); return q.has(k) && Number.isInteger(v) && v >= lo && v <= hi ? v : d; };
+  return { step: n("s", 0, 5, 0), gap: n("gap", 0, 100, 0), stim: (q.get("stim") === "tms" ? "tms" : "none") as Stim, side: (q.get("side") === "R" ? "R" : "L") as Side };
+}
+
+export default function App() {
+  const route = useRoute();
+  const [core, setCore] = useState<{ preset: PresetFull; presets: PresetsFile; shards: Shard[] } | null>(null);
+  const [atlas, setAtlas] = useState<Atlas | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [init] = useState(fromUrl);
+  const [step, setStep] = useState(init.step), [stim, setStim] = useState<Stim>(init.stim), [side, setSide] = useState<Side>(init.side), [gap, setGap] = useState(init.gap);
+
+  useEffect(() => {
+    // Independent requests start together; the 3D shapes never block the text and numbers.
+    loadCore().then(setCore, (e) => setError(String(e)));
+    void import("./Brain3D"); // start the 3D code alongside the shapes, not after them
+    loadAtlas().then(setAtlas, () => setAtlas(null));
+  }, []);
+  useEffect(() => { if (location.hash === "#/results") document.getElementById("results")?.scrollIntoView(); }, [route, core]);
+
+  const view: BrainView | null = useMemo(() => {
+    if (!core) return null;
+    const lit = litGroups(core.preset, step), glow = new Map<string, Glow>();
+    lit.stages.forEach((s) => s.regions.forEach((r) => glow.set(r, { color: COL[s.id], level: 1 })));
+    lit.drive?.regions.forEach((r) => glow.set(r, { color: COL.drive, level: lit.drive!.level }));
+    const pulse = stim === "tms" ? targetName(side) : null;
+    if (pulse && !glow.has(pulse)) glow.set(pulse, { color: COL.drive, level: 1 });
+    return { glow, pulse, gap, yaw: side === "L" ? 1.0 : -1.0 };
+  }, [core, step, stim, side, gap]);
+
+  if (error) return <p className="page">The data could not be loaded ({error}). Reload the page to try again.</p>;
+  if (!core || !view) return <p className="page">Loading the model results…</p>;
+  const { preset, presets, shards } = core;
+
+  const sev = severities(preset)[step], idx = shards[0].regions.indexOf(targetName(side)), i01 = side === "L" ? 0 : 1;
+  const P = (s: number, st: Stim) => shards[s].points[pointId(severities(preset)[s], st, side)];
+  const act = (s: number) => P(s, "none").metrics.region_activity[idx];
+  const evoked = (s: number) => P(s, "tms").metrics.evoked_window_rate_hz![idx] - P(s, "none").metrics.evoked_window_rate_hz![idx];
+  const area = side === "L" ? "left" : "right", claim = activityClaimShown(preset, step);
+  const lit = litGroups(preset, step), tms = preset.stimulation?.tms;
+  const text = summary({ preset, step, stim, side, healthy: act(0), als: act(step), pulse: evoked(step) });
+  const label = `3D wireframe brain. ${step === 0 ? "Nothing is highlighted: healthy baseline." : claim ? "The motor areas are highlighted as more active." : "Groups of areas with weakened connections are highlighted."}${stim === "tms" ? ` The ${area} motor area is pulsing.` : ""}`;
+  const keys: [string, string, string, boolean][] = [
+    ["drive", "Motor areas", "more active", lit.drive !== null],
+    ...preset.mechanism.stages.map((g, k): [string, string, string, boolean] => [g.id, `Group ${k + 1}`, "links weakened", lit.stages.some((s) => s.id === g.id)]),
+    ["stim", "Pulsing white", "pulse target", stim === "tms"],
+  ];
+  const colour = (k: string) => (k === "stim" ? "#fff" : `#${COL[k].toString(16).padStart(6, "0")}`);
+
+  return (
+    <>
+      {route === "sim" && <a className="skip" href="#controls">Skip to the controls</a>}
+      <header>
+        <a className="brand" href="#/"><Logo size={52} />Brainiac<span className="tag">preview</span></a>
+        <nav aria-label="Main">
+          <a href="#/" aria-current={route === "sim" ? "page" : undefined}>Simulator</a>
+          <a href="#/results">Results</a>
+          <a href="#/citations" aria-current={route === "citations" ? "page" : undefined}>Citations</a>
+        </nav>
+      </header>
+
+      {route === "citations" ? <Citations presets={presets} preset={preset} /> : (
+        <>
+          <main id="top">
+            <Suspense fallback={<div className="loading">Loading the 3D brain…</div>}>
+              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} /> : <div className="loading">Loading the 3D brain…</div>}
+            </Suspense>
+
+            <aside className="rail" id="controls" aria-label="Controls">
+              <div>
+                <h1>Pull a brain apart.<br /><em>See what ALS changes.</em></h1>
+                <p className="lede">Set how severe it is. Drag the brain to turn it.</p>
+              </div>
+              <fieldset>
+                <legend>Disorder</legend>
+                <div className="chips">
+                  <button className="btn" aria-pressed="true">ALS</button>
+                  <button className="btn" disabled>Stroke <small>soon</small></button>
+                  <button className="btn" disabled>MS <small>soon</small></button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>How severe</legend>
+                <div className="seg" id="quick">
+                  {QUICK.map(([n, s]) => <button key={n} className="btn" aria-pressed={step === s} onClick={() => setStep(s)}>{n}</button>)}
+                </div>
+                <input type="range" min={0} max={5} step={1} value={step} onChange={(e) => setStep(+e.target.value)} aria-label="Severity setting, 0 is healthy, 5 is the strongest" />
+                <div className="ticks" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((n) => <span key={n}>{n}</span>)}</div>
+              </fieldset>
+              <fieldset>
+                <legend>Stimulate</legend>
+                <div className="seg">
+                  <button className="btn" aria-pressed={stim === "none"} onClick={() => setStim("none")}>Off</button>
+                  <button className="btn" aria-pressed={stim === "tms"} onClick={() => setStim("tms")}>Magnetic pulses</button>
+                </div>
+                <div className="seg" style={{ marginTop: 8 }}>
+                  <button className="btn" aria-pressed={side === "L"} onClick={() => setSide("L")}>Left motor area</button>
+                  <button className="btn" aria-pressed={side === "R"} onClick={() => setSide("R")}>Right motor area</button>
+                </div>
+              </fieldset>
+              <div>
+                <p className="lab">What is lit</p>
+                <div className="keys" aria-live="polite">
+                  {keys.map(([k, t, s, on]) => <div key={k} className={on ? "live" : ""}><i style={{ color: colour(k) }} /><p>{t}<span>{s}</span></p></div>)}
+                </div>
+              </div>
+            </aside>
+
+            <div className="hud"><div className="card">
+              <span className="area">{side === "L" ? "Left" : "Right"} motor area</span>
+              <b>{f1(act(step))} Hz</b>
+              <span>{step === 0 ? "healthy baseline" : claim ? `${act(step) >= act(0) ? "+" : ""}${f1(act(step) - act(0))} against healthy` : "no claim about activity at this setting"}</span>
+              {stim === "tms" && <span>pulse response +{f1(evoked(step))} Hz</span>}
+            </div></div>
+            <p className="hint">Drag to turn. Scroll to zoom. Hover an area for its name.</p>
+            <p className="disc"><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice. The pull-apart control is a viewing aid and is not part of the model.</p>
+            <div className="bar">
+              <label htmlFor="gap">Pull apart<small>Brain halves and areas</small></label>
+              <div>
+                <input id="gap" type="range" min={0} max={100} step={1} value={gap} onChange={(e) => setGap(+e.target.value)} aria-label="Pull the brain apart: 0 is together, 100 is fully apart" />
+                <div className="ticks" aria-hidden="true"><span>Together</span><span>Apart</span></div>
+              </div>
+            </div>
+          </main>
+
+          <section className="res" id="results" aria-labelledby="rh">
+            <h2 id="rh">What changed</h2>
+            <div className="box chartbox">
+              <h3>Activity in the {area} motor area over 8 seconds</h3>
+              <Chart healthy={shards[0].points[pointId(0, stim, side)].timeseries.values[i01]} als={P(step, stim).timeseries.values[i01]} step={step} area={area} compare={stim === "none" || step === 0} window={stim === "tms" && tms ? pulseWindowSec(tms) : null} />
+              <details><summary>Show the numbers</summary>
+                <table><tbody>
+                  <tr><th /><th>Healthy</th><th>ALS setting {step}</th></tr>
+                  <tr><td>{side === "L" ? "Left" : "Right"} motor area (Hz)</td><td>{f1(act(0))}</td><td>{f1(act(step))}</td></tr>
+                  {stim === "tms" && <tr><td>Response to pulses (Hz)</td><td>{step === 0 ? f1(evoked(0)) : "not compared"}</td><td>{f1(evoked(step))}</td></tr>}
+                </tbody></table>
+              </details>
+            </div>
+            <div className="box"><h3>In plain words</h3>
+              {text.map((t, k) => <p key={k} className="sum">{t}</p>)}
+              <p className="based">Based on the sources and simplifications listed on the <a href="#/citations">Citations page</a>. Severity setting {step} is {sev === 0 ? "the healthy baseline" : `${Math.round(sev * 100)}% on the model's severity scale`}.</p>
+            </div>
+            <div className="box" id="limits"><h3>What this model leaves out</h3><p className="sum">{preset.caveat}</p>
+              <ul className="no">
+                <li>Time. Each step is a separate simulation, so the model does not show damage developing from one area to the next.</li>
+                <li>Brain tissue. The 3D shapes are drawn from an atlas of 80 areas. They show where the areas are, not how a real brain folds.</li>
+              </ul>
+            </div>
+          </section>
+          <footer>Brainiac preview · free, no sign-up · for learning only · <a href="#/citations">Sources and simplifications</a></footer>
+        </>
+      )}
+    </>
+  );
+}

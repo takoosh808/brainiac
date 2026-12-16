@@ -1,0 +1,33 @@
+landing check: pulses land at their intended output times
+width 1.0 ms, level    1 (0.156 mV/ms): FAIL
+    node 0: E -0.058 Hz SE 0.486 D False; after -0.075 SE 0.162 S True; F True; info: 4-6 s mean -0.094, other region E -0.271
+    node 1: E -0.077 Hz SE 0.117 D False; after -0.081 SE 0.142 S True; F True; info: 4-6 s mean -0.038, other region E -0.087
+width 1.0 ms, level    2 (0.311 mV/ms): FAIL
+    node 0: E -0.069 Hz SE 0.369 D False; after +0.041 SE 0.162 S True; F True; info: 4-6 s mean -0.139, other region E -0.336
+    node 1: E +0.016 Hz SE 0.153 D False; after +0.032 SE 0.138 S True; F True; info: 4-6 s mean -0.004, other region E -0.162
+width 1.0 ms, level    4 (0.623 mV/ms): FAIL
+    node 0: E +0.352 Hz SE 0.381 D False; after -0.054 SE 0.187 S True; F True; info: 4-6 s mean -0.096, other region E +0.027
+    node 1: E -0.050 Hz SE 0.477 D False; after +0.120 SE 0.149 S True; F True; info: 4-6 s mean +0.120, other region E -0.183
+width 1.0 ms, level    8 (1.246 mV/ms): FAIL
+    node 0: E -0.054 Hz SE 0.377 D False; after -0.186 SE 0.054 S False; F True; info: 4-6 s mean -0.240, other region E -0.216
+    node 1: E -0.230 Hz SE 0.297 D False; after +0.082 SE 0.046 S True; F True; info: 4-6 s mean -0.016, other region E -0.032
+width 1.0 ms, level 12.8 (1.993 mV/ms): FAIL
+    node 0: E +0.541 Hz SE 0.360 D False; after +0.151 SE 0.101 S True; F True; info: 4-6 s mean +0.231, other region E -0.205
+    node 1: E -0.099 Hz SE 0.374 D False; after +0.075 SE 0.115 S True; F True; info: 4-6 s mean +0.002, other region E -0.155
+no level qualifies at 1.0 ms pulses
+width 5.0 ms, level    1 (0.156 mV/ms): FAIL
+    node 0: E +0.491 Hz SE 0.270 D False; after +0.161 SE 0.112 S True; F True; info: 4-6 s mean -0.008, other region E -0.232
+    node 1: E -0.088 Hz SE 0.477 D False; after +0.068 SE 0.194 S True; F True; info: 4-6 s mean +0.056, other region E +0.056
+width 5.0 ms, level    2 (0.311 mV/ms): FAIL
+    node 0: E +0.591 Hz SE 0.503 D False; after +0.110 SE 0.171 S True; F True; info: 4-6 s mean +0.004, other region E +0.184
+    node 1: E +0.463 Hz SE 0.146 D True; after -0.024 SE 0.129 S True; F True; info: 4-6 s mean +0.081, other region E +0.343
+width 5.0 ms, level    4 (0.623 mV/ms): FAIL
+    node 0: E +0.666 Hz SE 0.518 D False; after +0.074 SE 0.062 S True; F True; info: 4-6 s mean +0.254, other region E -0.003
+    node 1: E +1.149 Hz SE 0.270 D True; after +0.049 SE 0.134 S True; F True; info: 4-6 s mean +0.319, other region E +0.393
+width 5.0 ms, level    8 (1.246 mV/ms): PASS
+    node 0: E +3.151 Hz SE 0.664 D True; after +0.105 SE 0.137 S True; F True; info: 4-6 s mean +0.889, other region E -0.076
+    node 1: E +3.105 Hz SE 0.253 D True; after +0.167 SE 0.079 S True; F True; info: 4-6 s mean +0.762, other region E +0.307
+width 5.0 ms, level 12.8 (1.993 mV/ms): PASS
+    node 0: E +6.636 Hz SE 0.460 D True; after -0.055 SE 0.142 S True; F True; info: 4-6 s mean +1.487, other region E +1.069
+    node 1: E +6.263 Hz SE 0.195 D True; after +0.156 SE 0.151 S True; F True; info: 4-6 s mean +1.432, other region E +0.901
+chosen: 5.0 ms pulses, level 8 (1.246 mV/ms)

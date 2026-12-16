@@ -1,0 +1,17 @@
+step 1: precentral dRate +0.4610 Hz  SE 0.0460  PASS
+step 2: precentral dRate +1.2914 Hz  SE 0.0598  PASS
+step 3: precentral dRate +0.6128 Hz  SE 0.0271  info
+step 4: precentral dRate +0.5224 Hz  SE 0.0147  info
+step 5: precentral dRate +0.4123 Hz  SE 0.0344  info
+step 2 > step 1: PASS
+als_step5 seed 4: FC-emp corr 0.510   114.1 s  max rate 64.8  peak 0.31 GB
+als_step5 seed 5: FC-emp corr 0.467   114.4 s  max rate 65.1  peak 0.31 GB
+als_step5 seed 0: FC-emp corr 0.518   115.1 s  max rate 64.8  peak 0.31 GB
+als_step5 seed 3: FC-emp corr 0.514   115.5 s  max rate 65.2  peak 0.31 GB
+als_step5 seed 2: FC-emp corr 0.476   115.7 s  max rate 69.4  peak 0.31 GB
+als_step5 seed 1: FC-emp corr 0.546   116.0 s  max rate 66.0  peak 0.31 GB
+lesion0: node0 mean FC     effect(healthy-cond) +0.3458  null95 0.0455  PASS  per-seed diff SD paired 0.0472 vs unpaired 0.0660
+als: within precentral     effect(healthy-cond) -0.0555  null95 0.0921  FAIL  per-seed diff SD paired 0.1127 vs unpaired 0.0702
+als: precentral-to-rest    effect(healthy-cond) -0.0328  null95 0.0505  FAIL  per-seed diff SD paired 0.0506 vs unpaired 0.0371
+als5: within precentral    effect(healthy-cond) +0.5649  null95 0.0921  PASS  per-seed diff SD paired 0.1630 vs unpaired 0.1245
+als5: precentral-to-rest   effect(healthy-cond) +0.2470  null95 0.0505  PASS  per-seed diff SD paired 0.0591 vs unpaired 0.0432

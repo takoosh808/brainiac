@@ -1,0 +1,27 @@
+PASS: identical runs give identical rates
+step 1: precentral dRate +0.4610 Hz  SE 0.0460  PASS
+step 2: precentral dRate +1.2914 Hz  SE 0.0598  PASS
+step 3: precentral dRate +0.5752 Hz  SE 0.0444  info
+step 4: precentral dRate +0.5187 Hz  SE 0.0297  info
+step 5: precentral dRate +0.3405 Hz  SE 0.0336  info
+step 2 > step 1: PASS
+als_440ab539bc67_step5 seed 0: FC-emp corr 0.398   151.5 s  max rate 64.4  peak 0.31 GB
+als_440ab539bc67_step3 seed 0: FC-emp corr 0.504   156.8 s  max rate 66.0  peak 0.31 GB
+als_440ab539bc67_step5 seed 2: FC-emp corr 0.405   157.3 s  max rate 68.9  peak 0.31 GB
+als_440ab539bc67_step5 seed 3: FC-emp corr 0.435   157.9 s  max rate 66.7  peak 0.31 GB
+als_440ab539bc67_step3 seed 3: FC-emp corr 0.551   158.5 s  max rate 66.0  peak 0.31 GB
+als_440ab539bc67_step3 seed 1: FC-emp corr 0.516   159.5 s  max rate 65.7  peak 0.31 GB
+als_440ab539bc67_step3 seed 2: FC-emp corr 0.530   159.7 s  max rate 65.3  peak 0.31 GB
+als_440ab539bc67_step3 seed 5: FC-emp corr 0.528   159.6 s  max rate 63.8  peak 0.31 GB
+als_440ab539bc67_step5 seed 1: FC-emp corr 0.465   160.0 s  max rate 64.3  peak 0.31 GB
+als_440ab539bc67_step3 seed 4: FC-emp corr 0.522   160.2 s  max rate 67.7  peak 0.31 GB
+als_440ab539bc67_step5 seed 4: FC-emp corr 0.418   160.0 s  max rate 62.5  peak 0.31 GB
+als_440ab539bc67_step5 seed 5: FC-emp corr 0.387   161.7 s  max rate 66.5  peak 0.31 GB
+lesion0: node0 mean FC     effect(healthy-cond) +0.3458  null95 0.0455  PASS  per-seed diff SD paired 0.0472 vs unpaired 0.0660
+als: within precentral     effect(healthy-cond) -0.0555  null95 0.0921  FAIL  per-seed diff SD paired 0.1127 vs unpaired 0.0702
+als: precentral-to-rest    effect(healthy-cond) -0.0328  null95 0.0505  FAIL  per-seed diff SD paired 0.0506 vs unpaired 0.0371
+v1 step5: within precentral effect(healthy-cond) +0.5649  null95 0.0921  PASS  per-seed diff SD paired 0.1630 vs unpaired 0.1245
+v1 step5: precentral-rest  effect(healthy-cond) +0.2470  null95 0.0505  PASS  per-seed diff SD paired 0.0591 vs unpaired 0.0432
+sanity step5: within prec  effect(healthy-cond) +0.5214  null95 0.0921  PASS  per-seed diff SD paired 0.1243 vs unpaired 0.1245
+sanity step5: prec-rest    effect(healthy-cond) +0.2935  null95 0.0505  PASS  per-seed diff SD paired 0.0292 vs unpaired 0.0574
+SPILLOVER step3: II+III    effect(healthy-cond) +0.0164  null95 0.0260  FAIL  per-seed diff SD paired 0.0172 vs unpaired 0.0142

@@ -1,0 +1,496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "presets/1"
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "mue_ext_mean": {
+              "type": "number"
+            },
+            "mui_ext_mean": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            },
+            "sigma_ou": {
+              "type": "number"
+            },
+            "Ke_gl": {
+              "type": "number"
+            },
+            "signalV": {
+              "type": "number"
+            },
+            "dt": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "mue_ext_mean",
+            "mui_ext_mean",
+            "b",
+            "sigma_ou",
+            "Ke_gl",
+            "signalV",
+            "dt"
+          ],
+          "additionalProperties": false
+        },
+        "caveats": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "citations": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "supporting",
+                  "background",
+                  "preprint",
+                  "software"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "doi": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "adr",
+        "source",
+        "params",
+        "caveats",
+        "citations"
+      ],
+      "additionalProperties": false
+    },
+    "presets": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "axes": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "const": "sev"
+                  },
+                  "values": {
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "const": "stim"
+                  },
+                  "values": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "tms"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "const": "target"
+                  },
+                  "values": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "mechanism": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "als"
+                  },
+                  "drive_regions": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "keep": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "stages": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "regions": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "regions"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "drive_k": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "weakened_stages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "drive_k",
+                        "weakened_stages"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "drive_regions",
+                  "keep",
+                  "stages",
+                  "steps"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "stimulation": {
+            "type": "object",
+            "properties": {
+              "tms": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "itbs"
+                  },
+                  "start_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bursts": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "burst_every_ms": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "pulses_per_burst": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "pulse_every_ms": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "pulse_width_ms": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "amplitude_x_mue": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "evoked_window_ms": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "simplifications": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "citations": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "primary",
+                            "supporting",
+                            "background",
+                            "preprint",
+                            "software"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "doi": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "start_ms",
+                  "bursts",
+                  "burst_every_ms",
+                  "pulses_per_burst",
+                  "pulse_every_ms",
+                  "pulse_width_ms",
+                  "amplitude_x_mue",
+                  "evoked_window_ms",
+                  "simplifications",
+                  "citations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "tms"
+            ],
+            "additionalProperties": false
+          },
+          "expected_signature": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "test": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "text",
+              "test"
+            ],
+            "additionalProperties": false
+          },
+          "caveat": {
+            "type": "string",
+            "minLength": 1
+          },
+          "simplifications": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "citations": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "supporting",
+                    "background",
+                    "preprint",
+                    "software"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "doi": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "axes",
+          "mechanism",
+          "expected_signature",
+          "caveat",
+          "simplifications",
+          "citations"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "baseline",
+    "presets"
+  ],
+  "additionalProperties": false,
+  "$comment": "GENERATED by packages/learning (npm run export-schemas). Do not edit."
+}

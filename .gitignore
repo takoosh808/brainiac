@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.claude/
+
+# Generated data
+precomputed/
+*.npy
+*.h5
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+# Source PDFs (publisher copyright, about 11 MB). Keep the DOIs in presets.yaml and the ADRs as the record.
+docs/assets/*.pdf
+
+# Scratch
+_bad_presets.yaml
+*.tmp
+*.swp
+
+# Editors
+.vscode/
+.idea/
+
+# Web app (generated)
+web/public/data/

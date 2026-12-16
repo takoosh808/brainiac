@@ -1,0 +1,32 @@
+diagnostics (mean over seeds)
+  Ke1.0  rate 2.012 Hz  f0 8.7 Hz  peak/median power 3  time above 10 Hz 0.058
+  Ke0.75 rate 1.643 Hz  f0 4.1 Hz  peak/median power 4  time above 10 Hz 0.050
+  Ke0.5  rate 1.204 Hz  f0 4.5 Hz  peak/median power 6  time above 10 Hz 0.035
+  als1   rate 2.138 Hz  f0 8.0 Hz  peak/median power 2  time above 10 Hz 0.062
+  als2   rate 2.275 Hz  f0 11.7 Hz  peak/median power 2  time above 10 Hz 0.066
+  als3   rate 1.975 Hz  f0 5.4 Hz  peak/median power 2  time above 10 Hz 0.059
+  als4   rate 1.945 Hz  f0 4.5 Hz  peak/median power 2  time above 10 Hz 0.058
+  als5   rate 1.766 Hz  f0 7.9 Hz  peak/median power 2  time above 10 Hz 0.051
+
+global_sync candidates (mean over seeds; seed SD in brackets)
+g1: Ke1.0 0.900 (0.021)  Ke0.75 0.839 (0.022)  Ke0.5 0.685 (0.024)  als1 0.873 (0.020)  als2 0.837 (0.014)  als3 0.824 (0.021)  als4 0.807 (0.017)  als5 0.780 (0.016)
+    A0 real-surrogate +0.7837 SE 0.0125 floor 0.116 True  A1 defined True  A2 Ke x0.5 -0.2145 SE 0.0101 True  A3 graded True  A4 one-run True  => PASS
+g2: Ke1.0 0.849 (0.088)  Ke0.75 0.925 (0.011)  Ke0.5 0.855 (0.019)  als1 0.822 (0.112)  als2 0.703 (0.181)  als3 0.883 (0.051)  als4 0.894 (0.071)  als5 0.746 (0.043)
+    A0 real-surrogate +0.7502 SE 0.0423 floor 0.099 True  A1 defined True  A2 Ke x0.5 +0.0062 SE 0.0315 False  A3 graded False  A4 one-run False  => FAIL
+g3: Ke1.0 0.306 (0.008)  Ke0.75 0.256 (0.005)  Ke0.5 0.154 (0.010)  als1 0.294 (0.008)  als2 0.277 (0.010)  als3 0.245 (0.008)  als4 0.228 (0.009)  als5 0.213 (0.007)
+    A0 real-surrogate +0.3060 SE 0.0037 floor 0.000 True  A1 defined True  A2 Ke x0.5 -0.1522 SE 0.0022 True  A3 graded True  A4 one-run True  => PASS
+global_sync choice: g3
+
+timeseries downsampling (8 conditions x 5 seeds x 80 regions)
+dt  1 ms decimate  D1 0.998  D2 min r 0.999  D3 median max ratio 0.998  D4 min -0.034  PASS if clipped at 0
+dt  1 ms block     D1 1.000  D2 min r 1.000  D3 median max ratio 0.994  D4 min +0.000  PASS
+dt  2 ms decimate  D1 0.997  D2 min r 0.998  D3 median max ratio 0.991  D4 min -0.902  PASS if clipped at 0
+dt  2 ms block     D1 0.997  D2 min r 0.999  D3 median max ratio 0.980  D4 min +0.000  PASS
+dt  5 ms decimate  D1 0.996  D2 min r 0.979  D3 median max ratio 0.960  D4 min -4.999  PASS if clipped at 0
+dt  5 ms block     D1 0.967  D2 min r 0.976  D3 median max ratio 0.904  D4 min +0.000  PASS
+dt 10 ms decimate  D1 0.996  D2 min r 0.865  D3 median max ratio 0.701  D4 min -7.714  FAIL
+dt 10 ms block     D1 0.897  D2 min r 0.852  D3 median max ratio 0.713  D4 min +0.000  FAIL
+dt 20 ms decimate  D1 0.962  D2 min r 0.640  D3 median max ratio 0.401  D4 min -9.534  FAIL
+dt 20 ms block     D1 0.740  D2 min r 0.637  D3 median max ratio 0.422  D4 min +0.000  FAIL
+
+chosen: dt 5 ms by block; 1600 samples per region; ~28 KB per point for 2 regions, ~1.11 MB for 80; x 42 points: 1.17 MB / 46.8 MB

@@ -1,0 +1,13 @@
+step target     d(Hz)    SE   |  settle(Hz)  SE  | S    D    A (ALS - healthy, Hz  SE)
+   0 Precentral_L    +3.15  0.66  |   +0.105 0.137 | PASS PASS
+   0 Precentral_R    +3.11  0.25  |   +0.167 0.079 | PASS PASS
+   1 Precentral_L    +4.69  0.59  |   -0.065 0.053 | PASS PASS no   +1.54 0.98
+   1 Precentral_R    +4.34  0.44  |   -0.062 0.065 | PASS PASS no   +1.24 0.61
+   2 Precentral_L    +6.10  0.34  |   -0.060 0.145 | PASS PASS PASS +2.94 0.74  (larger in ALS)
+   2 Precentral_R    +5.74  0.71  |   +0.059 0.153 | PASS PASS no   +2.63 0.90
+   3 Precentral_L    +4.46  0.41  |   +0.006 0.069 | PASS PASS no   +1.31 0.97
+   3 Precentral_R    +4.37  0.43  |   -0.108 0.111 | PASS PASS no   +1.26 0.67
+   4 Precentral_L    +4.94  0.30  |   +0.127 0.101 | PASS PASS no   +1.79 0.62
+   4 Precentral_R    +4.26  0.45  |   +0.011 0.089 | PASS PASS no   +1.16 0.59
+   5 Precentral_L    +4.74  0.39  |   +0.109 0.070 | PASS PASS no   +1.59 0.96
+   5 Precentral_R    +4.07  0.51  |   +0.053 0.074 | PASS PASS no   +0.97 0.59

@@ -1,0 +1,32 @@
+lesion0: node0 mean FC     effect(healthy-cond) +0.3458  null95 0.0455  PASS  per-seed diff SD paired 0.0472 vs unpaired 0.0660
+als: within precentral     effect(healthy-cond) -0.0555  null95 0.0921  FAIL  per-seed diff SD paired 0.1127 vs unpaired 0.0702
+als: precentral-to-rest    effect(healthy-cond) -0.0328  null95 0.0505  FAIL  per-seed diff SD paired 0.0506 vs unpaired 0.0371
+sanity step5: within prec  effect(healthy-cond) +0.5214  null95 0.0921  PASS  per-seed diff SD paired 0.1243 vs unpaired 0.1245
+sanity step5: prec-rest    effect(healthy-cond) +0.2935  null95 0.0505  PASS  per-seed diff SD paired 0.0292 vs unpaired 0.0574
+SPILLOVER step3: II+III    effect(healthy-cond) +0.0164  null95 0.0260  FAIL  per-seed diff SD paired 0.0172 vs unpaired 0.0142
+step 1: precentral dRate +0.4610 Hz  SE 0.0460  PASS
+step 2: precentral dRate +1.2914 Hz  SE 0.0598  PASS
+step 3: precentral dRate +0.5752 Hz  SE 0.0444  info
+step 4: precentral dRate +0.5187 Hz  SE 0.0297  info
+step 5: precentral dRate +0.3405 Hz  SE 0.0336  info
+step 2 > step 1: PASS
+amp -0.50  node0 dRate -0.8467 Hz  SE 0.0219  PASS  paired SD 0.0490  spread rho(Cmat, dRate) +0.02
+amp -0.20  node0 dRate -0.2385 Hz  SE 0.0613  PASS  paired SD 0.1370  spread rho(Cmat, dRate) -0.26
+amp -0.10  node0 dRate -0.0567 Hz  SE 0.0412  FAIL  paired SD 0.0921  spread rho(Cmat, dRate) +0.31
+amp +0.00  reference (no stim): node0 rate 2.334 Hz
+amp +0.05  node0 dRate +0.2324 Hz  SE 0.0337  PASS  paired SD 0.0753  spread rho(Cmat, dRate) +0.37
+amp +0.10  node0 dRate +0.4423 Hz  SE 0.0801  PASS  paired SD 0.1792  spread rho(Cmat, dRate) +0.09
+amp +0.20  node0 dRate +1.1925 Hz  SE 0.0425  PASS  paired SD 0.0950  spread rho(Cmat, dRate) +0.28
+amp +0.50  node0 dRate +3.4120 Hz  SE 0.0294  PASS  paired SD 0.0658  spread rho(Cmat, dRate) +0.53
+amp +1.00  node0 dRate +7.2114 Hz  SE 0.0515  PASS  paired SD 0.1151  spread rho(Cmat, dRate) +0.63
+amp +2.00  node0 dRate +13.9751 Hz  SE 0.0366  PASS  paired SD 0.0818  spread rho(Cmat, dRate) +0.73
+monotonic (increasing) range: amp -0.50 to +2.00
+evo0 seed 0: FC-emp corr 0.526  resumed
+noise off: per-node rate SD over last 4 s  max 9.6101 Hz  median 7.5890 Hz  mean rate 1.861 Hz
+noise on : mean-rate spectral peak 8.9 Hz, peak/median power 8139827115.4
+per-node peak freq: median 8.9 Hz, IQR 8.9-8.9, range 4.4-20.9 Hz
+fraction of time above 10 Hz per node: median 0.056, max 0.072
+single node, sigma_ou 0.0: mean 0.488 Hz, SD 0.0000 Hz, max 0.49 Hz
+single node, sigma_ou 0.05687: mean 0.564 Hz, SD 1.0380 Hz, max 17.18 Hz
+rate noise floor: seed SD per node  median 0.0697  max 0.1457 Hz  (mean rate 2.012 Hz)
+FC noise floor (12 seeds, 66 pairs): mean|dFC| 0.1387 (range 0.1174-0.1690), healthy mean FC 0.2394

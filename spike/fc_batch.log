@@ -1,0 +1,21 @@
+evo0 seed 6: FC-emp corr 0.529   114.2 s  max rate 64.3  peak 0.31 GB
+evo0 seed 7: FC-emp corr 0.494   114.3 s  max rate 67.0  peak 0.31 GB
+evo0 seed 8: FC-emp corr 0.530   116.2 s  max rate 65.4  peak 0.31 GB
+evo0 seed 11: FC-emp corr 0.519   116.7 s  max rate 65.5  peak 0.31 GB
+evo0 seed 10: FC-emp corr 0.570   118.3 s  max rate 68.4  peak 0.31 GB
+evo0 seed 9: FC-emp corr 0.519   118.6 s  max rate 65.6  peak 0.31 GB
+lesion0 seed 4: FC-emp corr 0.498   142.9 s  max rate 65.7  peak 0.31 GB
+als_spike seed 2: FC-emp corr 0.539   143.0 s  max rate 68.2  peak 0.31 GB
+lesion0 seed 0: FC-emp corr 0.519   143.3 s  max rate 63.9  peak 0.31 GB
+als_spike seed 4: FC-emp corr 0.526   145.0 s  max rate 64.4  peak 0.31 GB
+lesion0 seed 3: FC-emp corr 0.535   145.6 s  max rate 68.5  peak 0.31 GB
+als_spike seed 0: FC-emp corr 0.526   146.0 s  max rate 64.8  peak 0.31 GB
+lesion0 seed 2: FC-emp corr 0.482   146.2 s  max rate 63.3  peak 0.31 GB
+lesion0 seed 5: FC-emp corr 0.512   146.6 s  max rate 67.3  peak 0.31 GB
+lesion0 seed 1: FC-emp corr 0.522   146.9 s  max rate 64.0  peak 0.31 GB
+als_spike seed 1: FC-emp corr 0.586   147.0 s  max rate 69.6  peak 0.31 GB
+als_spike seed 5: FC-emp corr 0.527   147.1 s  max rate 66.8  peak 0.31 GB
+als_spike seed 3: FC-emp corr 0.567   147.2 s  max rate 67.1  peak 0.31 GB
+lesion0: node0 mean FC     effect(healthy-cond) +0.3458  null95 0.0354  PASS  per-seed diff SD paired 0.0472 vs unpaired 0.0660
+als: within precentral     effect(healthy-cond) -0.0555  null95 0.0842  FAIL  per-seed diff SD paired 0.1127 vs unpaired 0.0702
+als: precentral-to-rest    effect(healthy-cond) -0.0328  null95 0.0457  FAIL  per-seed diff SD paired 0.0506 vs unpaired 0.0371

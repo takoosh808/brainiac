@@ -1,0 +1,40 @@
+import type { Citation, PresetFull, PresetsFile } from "./data";
+
+const Cite = ({ c }: { c: Citation }) => (
+  <li>
+    <span className="tagk">{c.kind}</span>{c.text}
+    {c.doi && <> <a href={`https://doi.org/${c.doi}`} target="_blank" rel="noreferrer">doi:{c.doi}</a></>}
+    {c.note && <span className="note">{c.note}</span>}
+  </li>
+);
+const List = ({ items }: { items: string[] }) => <ul>{items.map((s, i) => <li key={i}>{s}</li>)}</ul>;
+
+/** Every sentence here comes from content/presets.yaml, except the two software credits at the end. */
+export default function Citations({ presets, preset }: { presets: PresetsFile; preset: PresetFull }) {
+  const tms = preset.stimulation?.tms;
+  return (
+    <main className="page">
+      <h1>Sources and simplifications</h1>
+      <p>Every result on this site comes from a simulation. This page lists what it is built from, what we simplified, and what it leaves out.</p>
+      <h2>The brain model</h2>
+      <ul>{(presets.baseline.citations ?? []).map((c, i) => <Cite key={i} c={c} />)}</ul>
+      <h2>{preset.name}</h2>
+      <p>{preset.description}</p>
+      <ul>{preset.citations.map((c, i) => <Cite key={i} c={c} />)}</ul>
+      <h2>Magnetic pulses</h2>
+      {tms && <><ul>{tms.citations.map((c, i) => <Cite key={i} c={c} />)}</ul><h2>What we simplified in the pulses</h2><List items={tms.simplifications} /></>}
+      <h2>What we simplified in ALS</h2>
+      <List items={preset.simplifications} />
+      <h2>What the model leaves out</h2>
+      <p>{preset.caveat}</p>
+      <h2>What we expect the model to show</h2>
+      <p>{preset.expected_signature.text}</p>
+      <h2>Brain shapes and software</h2>
+      <ul>
+        <li>The 3D shapes are drawn from the AAL2 atlas: Rolls ET, Joliot M, Tzourio-Mazoyer N. NeuroImage 2015 (<a href="https://doi.org/10.1016/j.neuroimage.2015.07.075" target="_blank" rel="noreferrer">doi:10.1016/j.neuroimage.2015.07.075</a>), under the GNU General Public License. Each area is a smoothed outline of the atlas voxels. It shows where the area is, not how a real brain folds.</li>
+        <li>3D drawing: three.js (MIT licence). Font: Geist (SIL Open Font License).</li>
+        <li>Brainiac is free software under the GNU GPL, version 3. <a href="https://github.com/takoosh808/brainiac" target="_blank" rel="noreferrer">Source code</a>.</li>
+      </ul>
+    </main>
+  );
+}

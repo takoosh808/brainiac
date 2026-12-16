@@ -1,0 +1,11 @@
+{
+  "name": "@brainiac/learning",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export-schemas": "node --experimental-strip-types scripts/export-schemas.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
