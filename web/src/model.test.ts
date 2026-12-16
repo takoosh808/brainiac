@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityClaimShown, blockMean, pulseWindowSec, litGroups, pointId, summary, type PresetLite } from "./model";
+import { activityClaimShown, probeSide, regionEffect, blockMean, pulseWindowSec, litGroups, pointId, summary, type PresetLite } from "./model";
 
 const preset: PresetLite = {
   axes: [{ id: "sev", values: [0, 0.2, 0.4, 0.6, 0.8, 1] }],
@@ -71,4 +71,65 @@ describe("blockMean", () => {
 describe("pulseWindowSec", () => {
   it("places the pulse train on the trimmed chart axis (run starts 2 s before the chart)", () =>
     expect(pulseWindowSec({ start_ms: 4000, bursts: 10, burst_every_ms: 200 })).toEqual([2, 4]));
+});
+
+describe("probeSide", () => {
+  it("has results only for the two simulated targets, and none for any other area or no probe", () => {
+    expect(probeSide("Precentral_L")).toBe("L");
+    expect(probeSide("Precentral_R")).toBe("R");
+    expect(probeSide("Cuneus_L")).toBeNull();
+    expect(probeSide(null)).toBeNull();
+  });
+});
+
+describe("regionEffect", () => {
+  const base = { preset, stim: "none" as const, side: "L" as const, healthy: 2.2, als: 3.8, pulse: 5.4 };
+  const say = (region: string, step: number, o: object = {}) => regionEffect({ ...base, region, step, ...o }).join(" ");
+  it("says nothing is changed at the healthy step", () => {
+    expect(say("Precentral_L", 0)).toContain("healthy baseline");
+  });
+  it("gives activity numbers for a motor area only where the signature claims them", () => {
+    expect(say("Precentral_L", 2)).toContain("3.8 times a second, against 2.2");
+    expect(say("Precentral_L", 3)).not.toContain("3.8");
+    expect(say("Frontal_Mid_2_L", 2)).not.toContain("3.8");
+  });
+  it("says how much calming input is removed: half at setting 1, all from setting 2", () => {
+    expect(say("Precentral_L", 1)).toContain("removes half of its background calming input");
+    expect(say("Precentral_L", 2)).toContain("removes all of its background calming input");
+    expect(say("Precentral_L", 5)).toContain("removes all of its background calming input");
+  });
+  it("describes an untargeted area's connections as weaker only once something is weakened", () => {
+    expect(say("Cuneus_L", 2)).toContain("does not change this area at this setting");
+    expect(say("Cuneus_L", 2)).not.toContain("halved");
+    expect(say("Cuneus_L", 3)).toContain("connections to the lit areas are halved");
+  });
+  it("describes both changes where a motor area is overactive and weakened", () => {
+    const t = say("Precentral_L", 3);
+    expect(t).toContain("background excitatory input");
+    expect(t).toContain("halves");
+  });
+  it("says when a later group's connections will be weakened", () => {
+    expect(say("Rectus_L", 3)).toContain("from severity setting 5");
+    expect(say("Rectus_L", 5)).toContain("halves");
+  });
+  it("does not call an area unaffected when the model never targets it", () => {
+    const t = say("Cuneus_L", 5);
+    expect(t).toContain("does not target this area");
+    expect(t).toContain("does not mean ALS leaves it alone");
+  });
+  it("reports the pulse response for the stimulated area only", () => {
+    expect(say("Precentral_L", 0, { stim: "tms" })).toContain("5.4");
+    const other = say("Precentral_R", 0, { stim: "tms" });
+    expect(other).not.toContain("5.4");
+    expect(other).toContain("left motor area");
+    expect(say("Precentral_L", 0)).not.toContain("pulses");
+  });
+  it("keeps the settings caveat on the pulse response in ALS", () => {
+    expect(say("Precentral_L", 2, { stim: "tms" })).toContain("does not confirm what happens in patients");
+  });
+  it("never uses the words banned by ADR 0009", () => {
+    for (const region of ["Precentral_L", "Precentral_R", "Frontal_Mid_2_L", "Rectus_L", "Cuneus_L"])
+      for (let step = 0; step <= 5; step++) for (const stim of ["none", "tms"] as const)
+        expect(say(region, step, { stim })).not.toMatch(BANNED);
+  });
 });

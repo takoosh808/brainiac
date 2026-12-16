@@ -43,3 +43,6 @@ _bad_presets.yaml
 
 # Web app (generated)
 web/public/data/
+
+# Cloudflare CLI state
+.wrangler/

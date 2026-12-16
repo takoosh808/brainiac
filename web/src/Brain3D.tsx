@@ -3,19 +3,19 @@ import { BufferAttribute, BufferGeometry, Color, Group, LineBasicMaterial, LineS
 import type { Atlas } from "./data";
 
 export interface Glow { color: number; level: number }
-export interface BrainView { glow: Map<string, Glow>; pulse: string | null; gap: number; yaw: number }
-interface Props { atlas: Atlas; view: BrainView; label: string; reduced: boolean; nameOf: (region: string) => string }
+export interface BrainView { glow: Map<string, Glow>; pulse: string | null; selected: string | null; gap: number; yaw: number }
+interface Props { atlas: Atlas; view: BrainView; label: string; reduced: boolean; nameOf: (region: string) => string; onSelect: (region: string | null) => void; probing: boolean }
 
 const DIM = 0x2e3d1b;
 const PULSE = new Color(0xffffff);
 interface R { name: string; grp: Group; fill: Mesh; lines: LineSegments; c: Vector3; side: number }
 
-export default function Brain3D({ atlas, view, label, reduced, nameOf }: Props) {
+export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect, probing }: Props) {
   const host = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null);
   // Frequently changing values live in a ref so the draw loop reads them without re-running effects.
-  const live = useRef({ view, reduced, nameOf });
+  const live = useRef({ view, reduced, nameOf, onSelect });
   const [spin, setSpin] = useState(!reduced), [ok, setOk] = useState(true);
-  live.current = { view, reduced, nameOf };
+  live.current = { view, reduced, nameOf, onSelect };
   const spinning = useRef(spin);
   spinning.current = spin;
   const api = useRef<{ setYaw: (y: number) => void; refit: () => void; dirty: () => void; turn: (by: number) => void; wake: () => void; zoomBy: (f: number) => void } | null>(null);
@@ -65,27 +65,36 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf }: Props) 
     const ro = new ResizeObserver(fit); ro.observe(el); fit(); rotate();
 
     const cv = renderer.domElement, ray = new Raycaster(), m = new Vector2();
-    const down = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); lastTouch = performance.now(); };
-    const move = (e: PointerEvent) => {
-      const t = tip.current!;
-      if (drag) { yaw += (e.clientX - drag.x) * 0.006; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; rotate(); t.style.display = "none"; return; }
+    let press: { x: number; y: number } | null = null; // where the pointer went down; a release close by is a click, not a turn
+    const pick = (e: PointerEvent) => {
       const b = cv.getBoundingClientRect(); m.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
       ray.setFromCamera(m, camera);
       const hit = ray.intersectObjects(regions.map((r) => r.fill), false)[0];
-      if (hit) { const r = regions.find((x) => x.fill === hit.object)!; t.textContent = live.current.nameOf(r.name); t.style.display = "block"; t.style.left = `${e.clientX - b.left + 14}px`; t.style.top = `${e.clientY - b.top + 14}px`; }
+      return hit ? regions.find((x) => x.fill === hit.object)!.name : null;
+    };
+    const down = (e: PointerEvent) => { press = { x: e.clientX, y: e.clientY }; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); lastTouch = performance.now(); };
+    const move = (e: PointerEvent) => {
+      const t = tip.current!;
+      if (drag) { yaw += (e.clientX - drag.x) * 0.006; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; rotate(); t.style.display = "none"; return; }
+      const b = cv.getBoundingClientRect(), name = pick(e);
+      if (name) { t.textContent = live.current.nameOf(name); t.style.display = "block"; t.style.left = `${e.clientX - b.left + 14}px`; t.style.top = `${e.clientY - b.top + 14}px`; }
       else t.style.display = "none";
     };
-    const up = () => { drag = null; lastTouch = performance.now(); };
+    const up = (e: PointerEvent) => {
+      if (e.type === "pointerup" && e.button === 0 && press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 6) live.current.onSelect(pick(e));
+      press = null; drag = null; lastTouch = performance.now();
+    };
     const leave = () => { tip.current!.style.display = "none"; };
     const wheel = (e: WheelEvent) => { e.preventDefault(); zoomBy(1 + e.deltaY * 0.001); };
-    cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointerleave", leave);
+    cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", leave);
     cv.addEventListener("wheel", wheel, { passive: false });
 
     const tmp = new Color(), o = new Vector3();
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
       const { view: v, reduced: rm } = live.current;
-      if (spinning.current && !drag && performance.now() - lastTouch > 5000) { yaw += 0.0016; rotate(); }
+      // a selected area holds the brain still, so it does not turn away while you read
+      if (spinning.current && !v.selected && !drag && performance.now() - lastTouch > 5000) { yaw += 0.0016; rotate(); }
       const pulsing = v.pulse !== null && !rm;
       if (!dirty && !pulsing) return;
       const k = v.gap / 100, p = (Math.sin(t / 260) + 1) / 2;
@@ -95,8 +104,9 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf }: Props) 
         if (g) { tmp.setHex(g.color).multiplyScalar(g.level); } else tmp.setHex(DIM);
         if (r.name === v.pulse) tmp.lerp(PULSE, rm ? 0.8 : 0.25 + 0.75 * p);
         (r.lines.material as LineBasicMaterial).color.copy(tmp);
-        const lit = g !== undefined || r.name === v.pulse;
-        (r.fill.material as MeshBasicMaterial).color.setRGB(lit ? tmp.r * 0.07 : 0.015, lit ? tmp.g * 0.07 : 0.02, lit ? tmp.b * 0.07 : 0.012);
+        const sel = r.name === v.selected, lit = g !== undefined || r.name === v.pulse || sel, k2 = sel ? 0.45 : 0.07;
+        if (sel) (r.lines.material as LineBasicMaterial).color.copy(PULSE);
+        (r.fill.material as MeshBasicMaterial).color.setRGB(lit ? tmp.r * k2 + (sel ? 0.12 : 0) : 0.015, lit ? tmp.g * k2 + (sel ? 0.12 : 0) : 0.02, lit ? tmp.b * k2 + (sel ? 0.12 : 0) : 0.012);
       }
       renderer.render(scene, camera); dirty = false;
     };
@@ -104,19 +114,19 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf }: Props) 
 
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); api.current = null;
-      cv.removeEventListener("pointerdown", down); cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointerleave", leave); cv.removeEventListener("wheel", wheel);
+      cv.removeEventListener("pointerdown", down); cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); cv.removeEventListener("pointerleave", leave); cv.removeEventListener("wheel", wheel);
       for (const r of regions) { r.fill.geometry.dispose(); r.lines.geometry.dispose(); (r.fill.material as MeshBasicMaterial).dispose(); (r.lines.material as LineBasicMaterial).dispose(); }
       renderer.dispose(); cv.remove();
     };
   }, [atlas]);
 
-  useEffect(() => { api.current?.dirty(); }, [view.glow, view.pulse]);
+  useEffect(() => { api.current?.dirty(); }, [view.glow, view.pulse, view.selected]);
   useEffect(() => { api.current?.refit(); }, [view.gap]);
   useEffect(() => { api.current?.setYaw(view.yaw); }, [view.yaw]);
 
   return (
     <>
-      <div id="stage" ref={host} role="img" aria-label={label}>
+      <div id="stage" className={probing ? "probing" : undefined} ref={host} role="img" aria-label={label}>
         <div id="tip" ref={tip} />
       </div>
       {ok && <div className="viewctl" role="group" aria-label="3D view">

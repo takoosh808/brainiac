@@ -20,6 +20,9 @@ export const pointId = (sev: number, stim: Stim, side: Side) =>
 export const severities = (p: PresetLite): number[] => p.axes.find((a) => a.id === "sev")!.values as number[];
 export const targetName = (side: Side) => `Precentral_${side}`;
 
+/** Which precomputed pulse result a probe position has. Only the two motor areas have been simulated (ADR 0008). */
+export const probeSide = (region: string | null): Side | null => (region === "Precentral_L" ? "L" : region === "Precentral_R" ? "R" : null);
+
 export interface Lit { drive: { regions: string[]; level: number } | null; stages: Stage[] }
 
 /** Which groups are drawn bright at this step. The motor areas show as more active only where the
@@ -65,3 +68,30 @@ export const SKIP_MS = 2000;
 /** Start and end of the pulse train in seconds on the shard's time axis. */
 export const pulseWindowSec = (t: { start_ms: number; bursts: number; burst_every_ms: number }): [number, number] =>
   [(t.start_ms - SKIP_MS) / 1000, (t.start_ms + t.bursts * t.burst_every_ms - SKIP_MS) / 1000];
+
+/** What the model does to one area at the current settings. Says only what the preset and the computed numbers support. */
+export function regionEffect(a: { preset: PresetLite; region: string; step: number; stim: Stim; side: Side; healthy: number; als: number; pulse: number }): string[] {
+  const f = (x: number) => x.toFixed(1), out: string[] = [], m = a.preset.mechanism, now = m.steps[a.step];
+  const stage = m.stages.find((g) => g.regions.includes(a.region));
+  const driven = now.drive_k > 0 && m.drive_regions.includes(a.region);
+  if (a.step === 0) out.push("ALS: nothing is changed here. This is the healthy baseline.");
+  else {
+    // drive_k is 0.5 or 1 (asserted in scripts/prepare-data.mjs); at 1 the background calming input is gone entirely (ADR 0007)
+    if (driven) out.push(`ALS: the model ${now.drive_k < 1 ? "adds half again to this area's background excitatory input and removes half" : "doubles this area's background excitatory input and removes all"} of its background calming input, to copy the overactivity reported in ALS.`);
+    if (driven && activityClaimShown(a.preset, a.step)) out.push(`In the model it fires ${f(a.als)} times a second, against ${f(a.healthy)} when healthy.`);
+    // shortcut: "halves" is mechanism.keep = 0.5, asserted in scripts/prepare-data.mjs; derive the word if a preset uses another value
+    if (stage && now.weakened_stages.includes(stage.id)) out.push("ALS: at this setting the model halves the strength of this area's connections. A connection to another weakened area keeps a quarter of its strength.");
+    else if (stage) out.push(`ALS: the model weakens this area's connections from severity setting ${m.steps.findIndex((s) => s.weakened_stages.includes(stage.id))}. It has not done that at this setting.`);
+    else if (!driven) out.push(`ALS: ${now.weakened_stages.length ? "the model does not target this area. Its connections to the lit areas are halved at this setting." : "the model does not change this area at this setting."} This does not mean ALS leaves it alone in people.`);
+    if (!(driven && activityClaimShown(a.preset, a.step))) out.push("We make no claim about how this area's activity changes at this setting.");
+  }
+  if (a.stim === "tms") {
+    const side = a.side === "L" ? "left" : "right";
+    if (a.region !== targetName(a.side)) out.push(`Magnetic pulses: they go into the ${side} motor area only. We make no claim about what they do here.`);
+    else {
+      out.push(`Magnetic pulses: they are going into this area. In the model, its activity rose by ${f(a.pulse)} times a second during and just after each burst.`);
+      if (a.step > 0) out.push("In ALS the size of that response comes from the model's settings and does not confirm what happens in patients.");
+    }
+  }
+  return out;
+}

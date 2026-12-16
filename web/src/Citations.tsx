@@ -1,4 +1,4 @@
-import type { Citation, PresetFull, PresetsFile } from "./data";
+import type { Citation, PresetFull, PresetsFile, RegionInfo } from "./data";
 
 const Cite = ({ c }: { c: Citation }) => (
   <li>
@@ -9,8 +9,8 @@ const Cite = ({ c }: { c: Citation }) => (
 );
 const List = ({ items }: { items: string[] }) => <ul>{items.map((s, i) => <li key={i}>{s}</li>)}</ul>;
 
-/** Every sentence here comes from content/presets.yaml, except the two software credits at the end. */
-export default function Citations({ presets, preset }: { presets: PresetsFile; preset: PresetFull }) {
+/** The science text comes from content/presets.yaml and content/region_info.yaml. */
+export default function Citations({ presets, preset, info }: { presets: PresetsFile; preset: PresetFull; info: RegionInfo }) {
   const tms = preset.stimulation?.tms;
   return (
     <main className="page">
@@ -29,6 +29,9 @@ export default function Citations({ presets, preset }: { presets: PresetsFile; p
       <p>{preset.caveat}</p>
       <h2>What we expect the model to show</h2>
       <p>{preset.expected_signature.text}</p>
+      <h2>What each brain area does</h2>
+      <p>The short descriptions you see when you select an area are our plain-language summaries of these pages. Most areas do more than one thing, and for some the function is still unknown.</p>
+      <ul>{[...new Set(Object.values(info).map((x) => x.source))].map((u) => <li key={u}><a href={u} target="_blank" rel="noreferrer">{decodeURIComponent(u.replace("https://", ""))}</a></li>)}</ul>
       <h2>Brain shapes and software</h2>
       <ul>
         <li>The 3D shapes are drawn from the AAL2 atlas: Rolls ET, Joliot M, Tzourio-Mazoyer N. NeuroImage 2015 (<a href="https://doi.org/10.1016/j.neuroimage.2015.07.075" target="_blank" rel="noreferrer">doi:10.1016/j.neuroimage.2015.07.075</a>), under the GNU General Public License. Each area is a smoothed outline of the atlas voxels. It shows where the area is, not how a real brain folds.</li>

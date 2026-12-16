@@ -9,6 +9,7 @@ export interface PresetFull extends PresetLite {
 }
 export interface PresetsFile { baseline: { citations?: Citation[]; simplifications?: string[] }; presets: PresetFull[] }
 export interface AtlasRegion { name: string; centroid_mm: number[]; v_offset: number; n_verts: number; f_offset: number; n_faces: number }
+export type RegionInfo = Record<string, { name: string; does: string; source: string }>;
 export interface Atlas { regions: AtlasRegion[]; buf: ArrayBuffer }
 
 const json = async <T,>(url: string): Promise<T> => {
@@ -18,12 +19,12 @@ const json = async <T,>(url: string): Promise<T> => {
 };
 
 /** The core app needs only presets and the six shards (about 0.4 MB). Fetched in parallel. */
-export async function loadCore(): Promise<{ preset: PresetFull; presets: PresetsFile; shards: Shard[] }> {
-  const presets = await json<PresetsFile>("data/presets.json");
+export async function loadCore(): Promise<{ preset: PresetFull; presets: PresetsFile; shards: Shard[]; info: RegionInfo }> {
+  const [presets, info] = await Promise.all([json<PresetsFile>("data/presets.json"), json<RegionInfo>("data/region_info.json")]);
   const preset = presets.presets.find((p) => p.id === "als")!;
   const names = severities(preset).map((s) => `data/als/sev_${s}.json`);
   const shards = await Promise.all(names.map((u) => json<Shard>(u)));
-  return { preset, presets, shards };
+  return { preset, presets, shards, info };
 }
 
 /** The 3D shapes are loaded separately so the text and numbers never wait on them. */

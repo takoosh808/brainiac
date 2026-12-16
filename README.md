@@ -11,6 +11,7 @@ A free educational website where you change a simulated brain and see what happe
 ## What's in the preview
 
 - A 3D wireframe brain that highlights the areas each setting changes
+- Click any brain area to read what it does, with a source, and what the model does to it
 - Six severity settings for ALS, from a healthy baseline upward
 - Simulated TMS (magnetic pulses) over the left or right motor area
 - Activity charts with a plain-language summary

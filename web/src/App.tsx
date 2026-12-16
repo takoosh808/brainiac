@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { loadAtlas, loadCore, type Atlas, type PresetFull, type PresetsFile } from "./data";
-import { activityClaimShown, litGroups, pointId, pulseWindowSec, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
+import { loadAtlas, loadCore, type Atlas, type PresetFull, type PresetsFile, type RegionInfo } from "./data";
+import { activityClaimShown, litGroups, pointId, probeSide, pulseWindowSec, regionEffect, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
 import { Chart } from "./Results";
 import Citations from "./Citations";
 import type { BrainView, Glow } from "./Brain3D";
@@ -10,11 +10,8 @@ import Logo from "./Logo";
 const Brain3D = lazy(() => import("./Brain3D"));
 
 const COL: Record<string, number> = { drive: 0xc8f31d, I: 0xffe600, II: 0x2cff4a, III: 0x00ffd0 };
-const FRIENDLY: [string, string][] = [["Precentral", "Motor area"], ["Postcentral", "Touch area"], ["Supp_Motor", "Movement-planning area"], ["Frontal_Sup_Medial", "Front-middle area"], ["Frontal_Sup", "Upper front area"], ["Frontal_Mid", "Middle front area"], ["Frontal_Med_Orb", "Underside of the front"], ["Rectus", "Underside of the front"], ["OFC", "Underside of the front"]];
-const nameOf = (n: string) => {
-  const side = n.endsWith("_L") ? "left" : "right", b = n.replace(/_[LR]$/, ""), f = FRIENDLY.find((x) => b.startsWith(x[0]));
-  return `${f ? f[1] : `Other area (${b.replace(/_/g, " ").toLowerCase()})`}, ${side}`;
-};
+const baseOf = (n: string) => n.replace(/_[LR]$/, "");
+const nameIn = (info: RegionInfo) => (n: string) => `${info[baseOf(n)].name}, ${n.endsWith("_L") ? "left" : "right"}`;
 const QUICK: [string, number][] = [["Healthy", 0], ["Mild", 2], ["Moderate", 3], ["Severe", 5]];
 const f1 = (x: number) => x.toFixed(1);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,11 +30,26 @@ function fromUrl() {
 
 export default function App() {
   const route = useRoute();
-  const [core, setCore] = useState<{ preset: PresetFull; presets: PresetsFile; shards: Shard[] } | null>(null);
+  const [core, setCore] = useState<{ preset: PresetFull; presets: PresetsFile; shards: Shard[]; info: RegionInfo } | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => {
+    if (!picked) return;
+    document.getElementById("area")?.scrollIntoView({ block: "nearest" });
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPicked(null); };
+    addEventListener("keydown", esc);
+    return () => removeEventListener("keydown", esc);
+  }, [picked]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [init] = useState(fromUrl);
-  const [step, setStep] = useState(init.step), [stim, setStim] = useState<Stim>(init.stim), [side, setSide] = useState<Side>(init.side), [gap, setGap] = useState(init.gap);
+  const [step, setStep] = useState(init.step), [gap, setGap] = useState(init.gap);
+  const [probing, setProbing] = useState(init.stim === "tms"), [probe, setProbe] = useState<string | null>(init.stim === "tms" ? targetName(init.side) : null);
+  // The motor area the readout and chart show. It follows the probe when the probe is on a motor area.
+  const [side, setSide] = useState<Side>(init.side);
+  const stim: Stim = probing && probeSide(probe) ? "tms" : "none";
+  const place = (region: string | null) => { setProbe(region); const s = probeSide(region); if (s) setSide(s); };
+  // Selecting a motor area also points the readout and chart at it, probe on or off.
+  const select = (region: string | null) => { setPicked(region); const s = probeSide(region); if (s) setSide(s); if (probing && region) place(region); };
 
   useEffect(() => {
     // Independent requests start together; the 3D shapes never block the text and numbers.
@@ -54,12 +66,13 @@ export default function App() {
     lit.drive?.regions.forEach((r) => glow.set(r, { color: COL.drive, level: lit.drive!.level }));
     const pulse = stim === "tms" ? targetName(side) : null;
     if (pulse && !glow.has(pulse)) glow.set(pulse, { color: COL.drive, level: 1 });
-    return { glow, pulse, gap, yaw: side === "L" ? 1.0 : -1.0 };
-  }, [core, step, stim, side, gap]);
+    return { glow, pulse, selected: picked, gap, yaw: init.side === "L" ? 1.0 : -1.0 };
+  }, [core, step, stim, side, gap, picked, init]);
 
   if (error) return <p className="page">The data could not be loaded ({error}). Reload the page to try again.</p>;
   if (!core || !view) return <p className="page">Loading the model results…</p>;
-  const { preset, presets, shards } = core;
+  const { preset, presets, shards, info } = core;
+  const nameOf = nameIn(info);
 
   const sev = severities(preset)[step], idx = shards[0].regions.indexOf(targetName(side)), i01 = side === "L" ? 0 : 1;
   const P = (s: number, st: Stim) => shards[s].points[pointId(severities(preset)[s], st, side)];
@@ -88,12 +101,28 @@ export default function App() {
         </nav>
       </header>
 
-      {route === "citations" ? <Citations presets={presets} preset={preset} /> : (
+      {route === "citations" ? <Citations presets={presets} preset={preset} info={info} /> : (
         <>
           <main id="top">
             <Suspense fallback={<div className="loading">Loading the 3D brain…</div>}>
-              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} /> : <div className="loading">Loading the 3D brain…</div>}
+              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} onSelect={select} probing={probing} /> : <div className="loading">Loading the 3D brain…</div>}
             </Suspense>
+
+            <div aria-live="polite" className="area-slot">
+              {picked && (() => {
+                const at = shards[0].regions.indexOf(picked), val = (s: number) => P(s, "none").metrics.region_activity[at], about = info[baseOf(picked)];
+                return (
+                  <section className="areacard" id="area" aria-labelledby="areah">
+                    <div className="areahead"><h2 id="areah">{nameOf(picked)}</h2><button className="btn" onClick={() => setPicked(null)}>Close</button></div>
+                    <h3>What it does</h3>
+                    <p>{about.does} <a href={about.source} target="_blank" rel="noreferrer">Source</a></p>
+                    <h3>Right now</h3>
+                    {probing && picked === probe && !probeSide(probe) && <p>Magnetic probe: we haven't simulated pulses in this area yet, so there is no result to show. So far the probe has results for the left and right motor areas.</p>}
+                    {regionEffect({ preset, region: picked, step, stim, side, healthy: val(0), als: val(step), pulse: evoked(step) }).map((t) => <p key={t}>{t}</p>)}
+                  </section>
+                );
+              })()}
+            </div>
 
             <aside className="rail" id="controls" aria-label="Controls">
               <div>
@@ -119,14 +148,17 @@ export default function App() {
               <fieldset>
                 <legend>Stimulate</legend>
                 <div className="seg">
-                  <button className="btn" aria-pressed={stim === "none"} onClick={() => setStim("none")}>Off</button>
-                  <button className="btn" aria-pressed={stim === "tms"} onClick={() => setStim("tms")}>Magnetic pulses</button>
+                  <button className="btn" aria-pressed={probing} onClick={() => { setProbing(!probing); setProbe(probing ? null : picked); }}>{probing ? "Magnetic probe: on" : "Magnetic probe: off"}</button>
                 </div>
-                <div className="seg" style={{ marginTop: 8 }}>
-                  <button className="btn" aria-pressed={side === "L"} onClick={() => setSide("L")}>Left motor area</button>
-                  <button className="btn" aria-pressed={side === "R"} onClick={() => setSide("R")}>Right motor area</button>
-                </div>
+                {probing && <p className="probe" role="status">{probe ? `Probing: ${nameOf(probe)}${probeSide(probe) ? "" : " (not simulated yet)"}` : "Click a spot on the brain to place the probe, or choose an area below."}</p>}
               </fieldset>
+              <div>
+                <label className="lab" htmlFor="pick">{probing ? "Place the probe" : "Learn about an area"}</label>
+                <select id="pick" value={(probing ? probe : picked) ?? ""} onChange={(e) => select(e.target.value || null)}>
+                  <option value="">Click the brain, or choose here</option>
+                  {shards[0].regions.map((r) => <option key={r} value={r}>{nameOf(r)}</option>)}
+                </select>
+              </div>
               <div>
                 <p className="lab">What is lit</p>
                 <div className="keys" aria-live="polite">
@@ -141,7 +173,7 @@ export default function App() {
               <span>{step === 0 ? "healthy baseline" : claim ? `${act(step) >= act(0) ? "+" : ""}${f1(act(step) - act(0))} against healthy` : "no claim about activity at this setting"}</span>
               {stim === "tms" && <span>pulse response +{f1(evoked(step))} Hz</span>}
             </div></div>
-            <p className="hint">Drag to turn. Scroll to zoom. Hover an area for its name.</p>
+            <p className="hint">Drag to turn. Scroll to zoom. Click an area to learn about it.</p>
             <p className="disc"><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice. The pull-apart control is a viewing aid and is not part of the model.</p>
             <div className="bar">
               <label htmlFor="gap">Pull apart<small>Brain halves and areas</small></label>

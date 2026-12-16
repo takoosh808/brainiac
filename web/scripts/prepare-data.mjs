@@ -17,4 +17,16 @@ for (const f of shards) fs.copyFileSync(path.join(root, "precomputed", "als", f)
 for (const f of ["aal2_meshes.json", "aal2_meshes.bin"]) fs.copyFileSync(path.join(root, "content", "atlas", f), path.join(out, "atlas", f));
 const presets = yaml.load(fs.readFileSync(path.join(root, "content", "presets.yaml"), "utf8"));
 fs.writeFileSync(path.join(out, "presets.json"), JSON.stringify(presets));
+if (presets.presets.find((x) => x.id === "als").mechanism.keep !== 0.5) throw new Error('mechanism.keep is not 0.5: regionEffect in src/model.ts says "halves"');
+const mech = presets.presets.find((x) => x.id === "als").mechanism;
+if (!mech.steps.every((s) => [0, 0.5, 1].includes(s.drive_k))) throw new Error("drive_k is not 0, 0.5 or 1: regionEffect in src/model.ts words it as half or all");
+// regionEffect shows each motor area's own activity as a rise, so each must really rise where the claim is shown
+const shard = (i) => JSON.parse(fs.readFileSync(path.join(root, "precomputed", "als", `sev_${presets.presets.find((x) => x.id === "als").axes[0].values[i]}.json`), "utf8"));
+const rate = (i, r) => { const s = shard(i); return Object.entries(s.points).find(([k]) => k.endsWith("stim=none"))[1].metrics.region_activity[s.regions.indexOf(r)]; };
+mech.steps.forEach((s, i) => { if (s.drive_k > 0 && !s.weakened_stages.length) for (const r of mech.drive_regions) if (!(rate(i, r) > rate(0, r))) throw new Error(`${r} does not rise at step ${i}, but the site says it does`); });
+const info = yaml.load(fs.readFileSync(path.join(root, "content", "region_info.yaml"), "utf8"));
+const { regions } = yaml.load(fs.readFileSync(path.join(root, "content", "regions.yaml"), "utf8"));
+const bad = regions.filter((r) => { const e = info[r.replace(/_[LR]$/, "")]; return !(e?.name && e.does && e.source?.startsWith("https://")); });
+if (bad.length) throw new Error(`region_info.yaml needs name, does and an https source for: ${bad.join(", ")}`);
+fs.writeFileSync(path.join(out, "region_info.json"), JSON.stringify(info));
 console.log(`prepared ${shards.length} shards, atlas, presets.json -> web/public/data`);

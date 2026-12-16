@@ -1,0 +1,162 @@
+# What each brain area does, shown when a visitor selects it. One entry per AAL2 region, left and right share an entry.
+# Every `does` is a plain-language paraphrase of the page at `source`, read 2026-12-15. Do not add a claim the source does not make.
+Precentral:
+  name: Motor area
+  does: Holds the main motor area. It sends signals down to the brainstem and spinal cord, which move your muscles. The left one moves the right side of the body, and the right one moves the left side.
+  source: https://en.wikipedia.org/wiki/Precentral_gyrus
+Frontal_Sup_2:
+  name: Upper front area
+  does: Has been linked to self-awareness. It may also help with planning and with holding information in mind.
+  source: https://en.wikipedia.org/wiki/Superior_frontal_gyrus
+Frontal_Mid_2:
+  name: Middle front area
+  does: Part of the front of the brain that, as a whole, helps with attention and planning. We did not find a good source for what this strip does on its own.
+  source: https://openstax.org/books/anatomy-and-physiology-2e/pages/14-3-motor-responses
+Frontal_Inf_Oper:
+  name: Lower front area, back part
+  does: Part of a region used for speech and language, usually more so on the left. The right one has been linked to stopping yourself from making a response.
+  source: https://en.wikipedia.org/wiki/Inferior_frontal_gyrus
+Frontal_Inf_Tri:
+  name: Lower front area, middle part
+  does: Part of a region used for speech and language, usually more so on the left. It may help with translating from another language into your first one.
+  source: https://en.wikipedia.org/wiki/Inferior_frontal_gyrus
+Frontal_Inf_Orb_2:
+  name: Lower front area, front part
+  does: Part of a larger region used for speech and language. We did not find a good source for what this part does on its own.
+  source: https://en.wikipedia.org/wiki/Inferior_frontal_gyrus
+Rolandic_Oper:
+  name: Fold above the insula
+  does: A fold of cortex below the motor and touch areas. Neighboring cortex in this fold acts as a second area for processing touch and body sensation.
+  source: https://en.wikipedia.org/wiki/Operculum_(brain)
+Supp_Motor_Area:
+  name: Supplementary motor area
+  does: Contributes to controlling movement, possibly by planning and coordinating it. Its precise role is not known yet.
+  source: https://en.wikipedia.org/wiki/Supplementary_motor_area
+Olfactory:
+  name: Area near the smell cortex
+  does: Near the parts of the cortex that process your sense of smell.
+  source: https://en.wikipedia.org/wiki/Olfactory_system
+Frontal_Sup_Medial:
+  name: Front-middle area
+  does: Part of the medial prefrontal cortex, which becomes active when you think about what other people are like.
+  source: https://en.wikipedia.org/wiki/Prefrontal_cortex
+Frontal_Med_Orb:
+  name: Underside of the front, inner part
+  does: Sits above the eyes. The orbitofrontal cortex as a whole tends to respond to rewards and punishments, and may help weigh choices. Which of these jobs belongs to this exact part is not settled.
+  source: https://en.wikipedia.org/wiki/Orbitofrontal_cortex
+Rectus:
+  name: Straight gyrus
+  does: A narrow strip on the underside of the front of the brain. No specific function for it has been established yet.
+  source: https://en.wikipedia.org/wiki/Straight_gyrus
+OFCmed:
+  name: Orbitofrontal cortex, inner part
+  does: Sits above the eyes. The orbitofrontal cortex as a whole tends to respond to rewards and punishments, and may help weigh choices. Which of these jobs belongs to this exact part is not settled.
+  source: https://en.wikipedia.org/wiki/Orbitofrontal_cortex
+OFCant:
+  name: Orbitofrontal cortex, front part
+  does: Sits above the eyes. The orbitofrontal cortex as a whole tends to respond to rewards and punishments, and may help weigh choices. Which of these jobs belongs to this exact part is not settled.
+  source: https://en.wikipedia.org/wiki/Orbitofrontal_cortex
+OFCpost:
+  name: Orbitofrontal cortex, back part
+  does: Sits above the eyes. The orbitofrontal cortex as a whole tends to respond to rewards and punishments, and may help weigh choices. Which of these jobs belongs to this exact part is not settled.
+  source: https://en.wikipedia.org/wiki/Orbitofrontal_cortex
+OFClat:
+  name: Orbitofrontal cortex, outer part
+  does: Sits above the eyes. The orbitofrontal cortex as a whole tends to respond to rewards and punishments, and may help weigh choices. Which of these jobs belongs to this exact part is not settled.
+  source: https://en.wikipedia.org/wiki/Orbitofrontal_cortex
+Insula:
+  name: Insula
+  does: Tucked deep in a fold on the side of the brain. It is thought to be involved in emotion and in sensing the state of your body, such as thirst, pain and tiredness.
+  source: https://en.wikipedia.org/wiki/Insular_cortex
+Cingulate_Ant:
+  name: Front cingulate
+  does: Involved in directing attention, making decisions, anticipating rewards, noticing errors and emotion.
+  source: https://en.wikipedia.org/wiki/Anterior_cingulate_cortex
+Cingulate_Mid:
+  name: Middle cingulate
+  does: The middle stretch of the cingulate cortex, a band that wraps over the connection between the two halves of the brain. We did not find a good source for what this stretch does on its own.
+  source: https://en.wikipedia.org/wiki/Cingulate_cortex
+Cingulate_Post:
+  name: Back cingulate
+  does: A hub in a network of areas that are active together at rest, and linked to emotionally important information. Scientists do not agree on its main role.
+  source: https://en.wikipedia.org/wiki/Posterior_cingulate_cortex
+Calcarine:
+  name: Primary visual area
+  does: The main first stop in the cortex for what you see, both still and moving. The left one handles the right half of your view, and the right one handles the left half.
+  source: https://en.wikipedia.org/wiki/Visual_cortex
+Cuneus:
+  name: Cuneus
+  does: Best known for basic visual processing. Its activity is also shaped by attention, working memory and expecting a reward.
+  source: https://en.wikipedia.org/wiki/Cuneus
+Lingual:
+  name: Lingual gyrus
+  does: Linked to processing what you see, especially letters. It may also play a part in dreaming.
+  source: https://en.wikipedia.org/wiki/Lingual_gyrus
+Occipital_Sup:
+  name: Upper visual area
+  does: Part of the occipital lobe, the brain's visual processing center. We did not find a good source for what this part does on its own.
+  source: https://en.wikipedia.org/wiki/Occipital_lobe
+Occipital_Mid:
+  name: Middle visual area
+  does: Part of the brain's visual processing center, which as a whole helps you recognize objects.
+  source: https://en.wikipedia.org/wiki/Occipital_gyri
+Occipital_Inf:
+  name: Lower visual area
+  does: Part of the brain's visual processing center. It has been linked to processing faces.
+  source: https://en.wikipedia.org/wiki/Occipital_gyri
+Fusiform:
+  name: Fusiform gyrus
+  does: Linked to recognizing faces (especially on the right) and written words (especially on the left). Its exact role is still debated.
+  source: https://en.wikipedia.org/wiki/Fusiform_gyrus
+Postcentral:
+  name: Touch area
+  does: Holds the primary somatosensory cortex, the main area that receives your sense of touch.
+  source: https://en.wikipedia.org/wiki/Postcentral_gyrus
+Parietal_Sup:
+  name: Upper parietal area
+  does: Involved in knowing how things are oriented in space. It has also been linked to reasoning, attention and working memory.
+  source: https://en.wikipedia.org/wiki/Superior_parietal_lobule
+Parietal_Inf:
+  name: Lower parietal area
+  does: Involved in language, math and your sense of your own body.
+  source: https://en.wikipedia.org/wiki/Inferior_parietal_lobule
+SupraMarginal:
+  name: Supramarginal gyrus
+  does: Probably involved in perceiving and processing language. The right one appears to play a part in empathy.
+  source: https://en.wikipedia.org/wiki/Supramarginal_gyrus
+Angular:
+  name: Angular gyrus
+  does: Associated with complex language, including speaking and writing on the left. The right one has been linked to noticing things that stand out around you.
+  source: https://en.wikipedia.org/wiki/Angular_gyrus
+Precuneus:
+  name: Precuneus
+  does: Involved in remembering events from your life, making sense of space from what you see, and thinking about yourself.
+  source: https://en.wikipedia.org/wiki/Precuneus
+Paracentral_Lobule:
+  name: Leg motor and touch area
+  does: Handles movement and sensation for the leg on the opposite side of the body. It also has a part in bladder and bowel control.
+  source: https://en.wikipedia.org/wiki/Paracentral_lobule
+Heschl:
+  name: Primary hearing area
+  does: The first part of the cortex to process incoming sound.
+  source: https://en.wikipedia.org/wiki/Transverse_temporal_gyrus
+Temporal_Sup:
+  name: Upper temporal area
+  does: Contains areas that process sound. In most people the left one also contains Wernicke's area, which is important for language.
+  source: https://en.wikipedia.org/wiki/Superior_temporal_gyrus
+Temporal_Pole_Sup:
+  name: Temporal pole, upper part
+  does: Part of the front tip of the temporal lobe, which is involved in knowing what things mean and in social and emotional processing.
+  source: https://en.wikipedia.org/wiki/Brodmann_area_38
+Temporal_Mid:
+  name: Middle temporal area
+  does: Has been linked to quite different jobs, including recognizing familiar faces, judging distance and reading.
+  source: https://en.wikipedia.org/wiki/Middle_temporal_gyrus
+Temporal_Pole_Mid:
+  name: Temporal pole, lower part
+  does: Part of the front tip of the temporal lobe, which is involved in knowing what things mean and in social and emotional processing.
+  source: https://en.wikipedia.org/wiki/Brodmann_area_38
+Temporal_Inf:
+  name: Lower temporal area
+  does: A later stage in working out what you are looking at, such as objects, places and colors. It may also help with recognizing faces, numbers and words.
+  source: https://en.wikipedia.org/wiki/Inferior_temporal_gyrus
