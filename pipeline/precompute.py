@@ -3,7 +3,7 @@
     spike/.venv/Scripts/python pipeline/precompute.py [--out precomputed] [--preset als]
 
 One seed for every point of a preset (doc 05: paired no-stimulation and TMS points must share it). Each point is cached by
-run_key, so a rerun with no change recomputes nothing. Not in the preview: FC (optional), prewritten explanations.
+run_key, so a rerun with no change recomputes nothing. FC summaries come from the cached BOLD runs in spike/, where present. Not in the preview: prewritten explanations.
 shortcut: imports the model builder and cache helpers from spike/sim.py; move them into the engine when B-7 is finished properly.
 """
 import argparse
@@ -64,6 +64,35 @@ def build_point(rate: np.ndarray, p: dict, baseline: dict, settings: dict, seed:
     }
 
 
+FC_SEEDS = range(6)
+
+
+def fc_summary(fcs: list[np.ndarray]) -> dict:
+    """Connectivity of one severity step, from one BOLD FC matrix per seed. The motor network is the two precentral areas, one pair."""
+    a, b = indices(["Precentral_L", "Precentral_R"])
+    pair = np.array([f[a, b] for f in fcs])
+    upper = np.triu_indices(len(fcs[0]), 1)
+    return {
+        "mean": round(float(np.mean([f[upper].mean() for f in fcs])), 3),
+        "motor_network_mean": round(float(np.tanh(np.arctanh(pair).mean())), 3),
+        "motor_network_range": [round(float(pair.min()), 3), round(float(pair.max()), 3)],
+    }
+
+
+def fc_by_step(preset_id: str) -> dict[int, tuple[dict, list[str]]]:
+    """Step -> (summary, file names) for the ALS steps whose 5-minute BOLD runs are all cached in spike/. FC is optional (doc 05).
+    Make missing runs with: cd spike; fit_check.py evo0,als_step1,...,als_step5 0 1 2 3 4 5"""
+    if preset_id != "als":
+        return {}
+    from fit_check import fc_path
+    out = {}
+    for step in range(6):
+        files = [ROOT / "spike" / fc_path("evo0" if step == 0 else f"als_step{step}", s) for s in FC_SEEDS]
+        if all(f.exists() for f in files):
+            out[step] = (fc_summary([np.load(f) for f in files]), [f.name for f in files])
+    return out
+
+
 def assemble(preset_id: str, points: dict, run_keys: list[str]) -> dict:
     return {
         "schema": "result-shard/1", "preset_id": preset_id,
@@ -110,9 +139,15 @@ def main(preset_id: str, out: Path) -> None:
     with Pool(worker_count(JOB_GB, len(jobs))) as pool:
         done = pool.map(_run, jobs)
     by_id = {gid: (key, pt) for gid, key, pt in done}
+    fc = fc_by_step(preset_id)
     for step, s in enumerate(p["axes"][0]["values"]):
         ids = [g["id"] for g in grid(p) if g["step"] == step]
-        shard = assemble(preset_id, {i: by_id[i][1] for i in ids}, [by_id[i][0] for i in ids])
+        points, keys = {i: by_id[i][1] for i in ids}, [by_id[i][0] for i in ids]
+        if step in fc:
+            none = next(g["id"] for g in grid(p) if g["step"] == step and g["settings"]["stim"] == "none")
+            points[none]["metrics"]["fc_summary"], files = fc[step]
+            keys += files
+        shard = assemble(preset_id, points, keys)
         dest = out / preset_id / f"sev_{_fmt(s)}.json"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(shard, separators=(",", ":")))

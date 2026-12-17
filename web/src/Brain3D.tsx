@@ -4,18 +4,18 @@ import type { Atlas } from "./data";
 
 export interface Glow { color: number; level: number }
 export interface BrainView { glow: Map<string, Glow>; pulse: string | null; selected: string | null; gap: number; yaw: number }
-interface Props { atlas: Atlas; view: BrainView; label: string; reduced: boolean; nameOf: (region: string) => string; onSelect: (region: string | null) => void; probing: boolean }
+interface Props { atlas: Atlas; view: BrainView; label: string; reduced: boolean; nameOf: (region: string) => string; onSelect: (region: string | null) => void; probing: boolean; onInspect?: (region: string) => void; solo?: boolean }
 
 const DIM = 0x2e3d1b;
 const PULSE = new Color(0xffffff);
 interface R { name: string; grp: Group; fill: Mesh; lines: LineSegments; c: Vector3; side: number }
 
-export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect, probing }: Props) {
+export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect, probing, onInspect, solo }: Props) {
   const host = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null);
   // Frequently changing values live in a ref so the draw loop reads them without re-running effects.
-  const live = useRef({ view, reduced, nameOf, onSelect });
+  const live = useRef({ view, reduced, nameOf, onSelect, onInspect });
   const [spin, setSpin] = useState(!reduced), [ok, setOk] = useState(true);
-  live.current = { view, reduced, nameOf, onSelect };
+  live.current = { view, reduced, nameOf, onSelect, onInspect };
   const spinning = useRef(spin);
   spinning.current = spin;
   const api = useRef<{ setYaw: (y: number) => void; refit: () => void; dirty: () => void; turn: (by: number) => void; wake: () => void; zoomBy: (f: number) => void } | null>(null);
@@ -50,13 +50,15 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect,
     });
 
     let yaw = live.current.view.yaw, pitch = 0.14, zoom = 1, dirty = true, drag: { x: number; y: number } | null = null, lastTouch = -1e9, raf = 0;
+    let radius = 0; // one area on its own is framed by its own size
+    if (solo) for (const r of regions) { const p = r.fill.geometry.getAttribute("position"); for (let i = 0; i < p.count; i++) radius = Math.max(radius, Math.hypot(p.getX(i), p.getY(i), p.getZ(i))); }
     const fit = () => {
       const w = el.clientWidth, h = Math.max(el.clientHeight, 1);
       renderer.setSize(w, h, false); camera.aspect = w / h;
       // Distance that keeps the brain (about 105 mm from the centre to the edge) inside the width on tall screens.
-      const base = Math.max(330, 105 / (Math.tan((16 * Math.PI) / 180) * camera.aspect));
+      const t16 = Math.tan((16 * Math.PI) / 180), base = solo ? (radius * 1.25) / (t16 * Math.min(camera.aspect, 1)) : Math.max(330, 105 / (t16 * camera.aspect));
       camera.position.set(0, 0, base * zoom * (1 + (live.current.view.gap / 100) * 0.9)); camera.lookAt(0, 0, 0);
-      if (innerWidth > 980) camera.setViewOffset(w, h, -170, 0, w, h); else camera.clearViewOffset();
+      if (!solo && innerWidth > 980) camera.setViewOffset(w, h, -170, 0, w, h); else camera.clearViewOffset();
       camera.updateProjectionMatrix(); dirty = true;
     };
     const rotate = () => { world.rotation.set(pitch, yaw, 0); dirty = true; };
@@ -72,9 +74,21 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect,
       const hit = ray.intersectObjects(regions.map((r) => r.fill), false)[0];
       return hit ? regions.find((x) => x.fill === hit.object)!.name : null;
     };
-    const down = (e: PointerEvent) => { press = { x: e.clientX, y: e.clientY }; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); lastTouch = performance.now(); };
+    // press and hold an area, then drag: it opens on its own. A drag without the hold still rotates.
+    let hold = 0, held: string | null = null;
+    const down = (e: PointerEvent) => {
+      const name = live.current.onInspect && e.button === 0 ? pick(e) : null;
+      clearTimeout(hold); held = null;
+      if (name) hold = window.setTimeout(() => {
+        held = name; drag = null;
+        const t = tip.current!, b = cv.getBoundingClientRect();
+        t.textContent = `Drag to inspect: ${live.current.nameOf(name)}`; t.style.display = "block"; t.style.left = `${e.clientX - b.left + 14}px`; t.style.top = `${e.clientY - b.top + 14}px`;
+      }, 450);
+      press = { x: e.clientX, y: e.clientY }; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); lastTouch = performance.now(); };
     const move = (e: PointerEvent) => {
-      const t = tip.current!;
+      const t = tip.current!, far = press ? Math.hypot(e.clientX - press.x, e.clientY - press.y) : 0;
+      if (held) { if (far >= 40) { const name = held; held = null; press = null; t.style.display = "none"; live.current.onInspect?.(name); } return; }
+      if (far >= 6) clearTimeout(hold);
       if (drag) { yaw += (e.clientX - drag.x) * 0.006; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; rotate(); t.style.display = "none"; return; }
       const b = cv.getBoundingClientRect(), name = pick(e);
       if (name) { t.textContent = live.current.nameOf(name); t.style.display = "block"; t.style.left = `${e.clientX - b.left + 14}px`; t.style.top = `${e.clientY - b.top + 14}px`; }
@@ -82,6 +96,7 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect,
     };
     const up = (e: PointerEvent) => {
       if (e.type === "pointerup" && e.button === 0 && press && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 6) live.current.onSelect(pick(e));
+      clearTimeout(hold); held = null;
       press = null; drag = null; lastTouch = performance.now();
     };
     const leave = () => { tip.current!.style.display = "none"; };
@@ -113,23 +128,25 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect,
     raf = requestAnimationFrame(frame);
 
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); api.current = null;
+      cancelAnimationFrame(raf); clearTimeout(hold); ro.disconnect(); api.current = null;
       cv.removeEventListener("pointerdown", down); cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); cv.removeEventListener("pointerleave", leave); cv.removeEventListener("wheel", wheel);
       for (const r of regions) { r.fill.geometry.dispose(); r.lines.geometry.dispose(); (r.fill.material as MeshBasicMaterial).dispose(); (r.lines.material as LineBasicMaterial).dispose(); }
-      renderer.dispose(); cv.remove();
+      renderer.dispose(); renderer.forceContextLoss(); cv.remove();
     };
-  }, [atlas]);
+  }, [atlas, solo]);
 
   useEffect(() => { api.current?.dirty(); }, [view.glow, view.pulse, view.selected]);
   useEffect(() => { api.current?.refit(); }, [view.gap]);
   useEffect(() => { api.current?.setYaw(view.yaw); }, [view.yaw]);
 
+  if (!ok) return <Flat atlas={atlas} view={view} label={label} nameOf={nameOf} onSelect={onSelect} solo={solo} />;
+
   return (
     <>
-      <div id="stage" className={probing ? "probing" : undefined} ref={host} role="img" aria-label={label}>
-        <div id="tip" ref={tip} />
+      <div id={solo ? undefined : "stage"} className={solo ? "solo-stage" : probing ? "probing" : undefined} ref={host} role="img" aria-label={label}>
+        <div className="tip" ref={tip} />
       </div>
-      {ok && <div className="viewctl" role="group" aria-label="3D view">
+      {<div className="viewctl" role="group" aria-label="3D view">
         <button className="btn" onClick={() => api.current?.turn(-0.4)}>Turn left</button>
         <button className="btn" onClick={() => api.current?.turn(0.4)}>Turn right</button>
         <button className="btn" onClick={() => api.current?.zoomBy(0.85)}>Zoom in</button>
@@ -137,5 +154,24 @@ export default function Brain3D({ atlas, view, label, reduced, nameOf, onSelect,
         <button className="btn" onClick={() => { if (!spin) api.current?.wake(); setSpin(!spin); }}>{spin ? "Stop spinning" : "Spin"}</button>
       </div>}
     </>
+  );
+}
+
+const hex = (g: Glow) => `#${new Color(g.color).multiplyScalar(g.level).getHexString()}`;
+
+/** Without WebGL: the areas as dots seen from above, front at the top, with the same colours and click as the 3D view (FR-2.1). */
+function Flat({ atlas, view, label, nameOf, onSelect, solo }: Pick<Props, "atlas" | "view" | "label" | "nameOf" | "onSelect" | "solo">) {
+  return (
+    <div id={solo ? undefined : "stage"} className={solo ? "solo-stage flat" : "flat"}>
+      {solo ? <p>Your browser could not start the 3D view of this area.</p> : <>
+        <svg viewBox="-85 -90 170 205" role="img" aria-label={`${label.replace("3D wireframe brain", "Flat map of the brain, seen from above")} Choose an area from the list to read about it.`}>
+          {atlas.regions.map((r) => {
+            const g = view.glow.get(r.name), on = r.name === view.selected || r.name === view.pulse;
+            return <circle key={r.name} cx={r.centroid_mm[0]} cy={-r.centroid_mm[1]} r="4.5" fill={on ? "#fff" : g ? hex(g) : "#2e3d1b"} stroke="#6f8a12" strokeWidth="0.6" onClick={() => onSelect(r.name)}><title>{nameOf(r.name)}</title></circle>;
+          })}
+        </svg>
+        <p>Your browser could not start the 3D view, so this is a flat map seen from above. Each dot is one brain area.</p>
+      </>}
+    </div>
   );
 }

@@ -7,10 +7,13 @@ import numpy as np
 import psutil
 from neurolib.models.aln import ALNModel
 
+import fastaln
 from brainiac_engine import presets as _presets
 from brainiac_engine.regions import indices
 
-# Single source: content/presets.yaml. Baseline evo0 = ADR 0006, ALS = ADR 0007.
+fastaln.install()  # same numbers, less time; tests/test_fastaln.py proves it
+
+# Single source: content/presets.yaml (CLAUDE.md rule 3; eng review D2). Baseline evo0 = ADR 0006, ALS = ADR 0007.
 _DOC = _presets.load()
 EVO0 = dict(_DOC["baseline"]["params"])
 PRECENTRAL = indices(["Precentral_L", "Precentral_R"])

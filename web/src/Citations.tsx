@@ -38,7 +38,10 @@ export default function Citations({ presets, preset, info, table }: { presets: P
       <p>{preset.expected_signature.text}</p>
       <h2>What each brain area does</h2>
       <p>The short descriptions you see when you select an area are our plain-language summaries of these pages. Most areas do more than one thing, and for some the function is still unknown.</p>
-      <ul>{[...new Set(Object.values(info).map((x) => x.source))].map((u) => <li key={u}><a href={u} target="_blank" rel="noreferrer">{decodeURIComponent(u.replace("https://", ""))}</a></li>)}</ul>
+      <ul>
+        {[...new Map(Object.values(info).flatMap((x) => x.claims.map((c) => [c.source.url, c.source] as const))).values()].map((s) => <li key={s.url}>{s.authors} ({s.year}). <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>{s.doi ? ` doi:${s.doi}.` : ""} License: {s.license}.</li>)}
+        {[...new Set(Object.values(info).flatMap((x) => (x.legacy && !["L", "R"].every((h) => x.claims.some((c) => c.side === "both" || c.side === h)) ? [x.legacy.source] : [])))].map((u) => <li key={u}><a href={u} target="_blank" rel="noreferrer">{decodeURIComponent(u.replace("https://", ""))}</a></li>)}
+      </ul>
       <h2>Brain shapes and software</h2>
       <ul>
         <li>The 3D shapes are drawn from the AAL2 atlas: Rolls ET, Joliot M, Tzourio-Mazoyer N. NeuroImage 2015 (<a href="https://doi.org/10.1016/j.neuroimage.2015.07.075" target="_blank" rel="noreferrer">doi:10.1016/j.neuroimage.2015.07.075</a>), under the GNU General Public License. Each area is a smoothed outline of the atlas voxels. It shows where the area is, not how a real brain folds.</li>

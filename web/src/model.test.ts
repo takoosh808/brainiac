@@ -161,3 +161,14 @@ describe("regionEffect", () => {
         expect(say(region, step, { stim })).not.toMatch(BANNED);
   });
 });
+
+import { spectrumPoints } from "./model";
+import { expect as expectS, test as testS } from "vitest";
+testS("spectrum curve: log height against the shared range, cut at maxHz", () => {
+  const [a, b] = spectrumPoints([0, 10, 20, 50], [[1, 10, 100, 999], [10, 10, 10, 999]], 40);
+  expectS(a).toEqual([[0, 0], [0.25, 0.5], [0.5, 1]]);
+  expectS(b).toEqual([[0, 0.5], [0.25, 0.5], [0.5, 0.5]]);
+});
+testS("spectrum curve: zero power and a flat curve stay finite", () => {
+  expectS(spectrumPoints([0, 10], [[0, 0]], 40)[0].flat().every(Number.isFinite)).toBe(true);
+});

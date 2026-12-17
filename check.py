@@ -1,6 +1,6 @@
 """Run every fast check in one command; exit 1 if any fails. Run before each commit:
     spike/.venv/Scripts/python check.py
-Slow science checks (BOLD, rate and stimulation batches) are separate, in spike/ and tests/signatures/."""
+Slow science checks (BOLD, rate and stimulation batches) are separate: see spike/FINDINGS.md."""
 import ast
 import importlib
 import subprocess
@@ -43,12 +43,14 @@ def schema_export_current():
 CHECKS = [
     ("schema export matches Zod", schema_export_current, ROOT),
     ("presets.yaml validates", [[PY, "pipeline/validate.py"]], ROOT),
-    ("preset tests T1-T2 + rejections", [[PY, "test_als_preset.py"]], SPIKE),
+    ("preset tests T1-T2 + rejections", [[PY, "tests/test_als_preset.py"]], ROOT),
+    ("fast simulation kernel is bit-identical", [[PY, "tests/test_fastaln.py"]], ROOT),
     ("determinism", [[PY, "test_determinism.py"]], SPIKE),
     ("stimulation (B-6): pure tests", [[PY, "tests/test_stimulation.py"]], ROOT),
     ("stimulation (B-6): pulses land in neurolib", [[PY, "tests/test_pulse_landing.py"]], ROOT),
     ("measures (P-1)", [[PY, "tests/test_measures.py"]], ROOT),
     ("probe rules and table (P-7)", [[PY, "tests/test_probe.py"]], ROOT),
+    ("area text quote check (B-23)", [[PY, "tests/test_area_text.py"]], ROOT),
     ("web page rules (P-3)", [[NPM, "run", "-s", "test"]], ROOT / "web"),
     ("precompute shapes (P-2)", [[PY, "tests/test_precompute.py"]], ROOT),
     ("spike imports resolve", local_imports_resolve, SPIKE),

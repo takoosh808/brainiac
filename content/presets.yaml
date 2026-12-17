@@ -1,4 +1,4 @@
-# Single source of truth for disorder presets. Shape: content/schemas/presets.schema.json,
+# Single source of truth for disorder presets (CLAUDE.md rule 3). Shape: content/schemas/presets.schema.json,
 # generated from packages/learning/src/contracts/preset.ts. Region names: content/regions.yaml.
 # Validate: spike/.venv/Scripts/python pipeline/validate.py
 schema: presets/1
@@ -122,7 +122,7 @@ presets:
       text: >-
         The motor regions' activity rises at the two lowest severity steps, more at the second.
         No claim about rhythms, about spread over time, or about changes in connected areas.
-      test: spike/als_rate_check.py  # shortcut: spike script, not a CI test; move to tests/signatures/ in B-5
+      test: tests/signatures/test_als_rate.py
     caveat: >-
       This model shows only the brain part of ALS. ALS also harms nerve cells in the brainstem and spinal
       cord that move muscles. Those, and some deep brain areas, are not in this model. We chose how much

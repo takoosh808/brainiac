@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import { buildInfo } from "./region-info.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const out = path.join(root, "web", "public", "data");
@@ -26,9 +27,10 @@ const rate = (i, r) => { const s = shard(i); return Object.entries(s.points).fin
 mech.steps.forEach((s, i) => { if (s.drive_k > 0 && !s.weakened_stages.length) for (const r of mech.drive_regions) if (!(rate(i, r) > rate(0, r))) throw new Error(`${r} does not rise at step ${i}, but the site says it does`); });
 const info = yaml.load(fs.readFileSync(path.join(root, "content", "region_info.yaml"), "utf8"));
 const { regions } = yaml.load(fs.readFileSync(path.join(root, "content", "regions.yaml"), "utf8"));
-const bad = regions.filter((r) => { const e = info[r.replace(/_[LR]$/, "")]; return !(e?.name && e.does && e.source?.startsWith("https://")); });
-if (bad.length) throw new Error(`region_info.yaml needs name, does and an https source for: ${bad.join(", ")}`);
-fs.writeFileSync(path.join(out, "region_info.json"), JSON.stringify(info));
+const read = (f) => (fs.existsSync(f) ? yaml.load(fs.readFileSync(f, "utf8"), { schema: yaml.JSON_SCHEMA }) : null);
+const srcDir = path.join(root, "content", "sources"), sources = {};
+for (const f of fs.existsSync(srcDir) ? fs.readdirSync(srcDir).filter((f) => f.endsWith(".yaml")) : []) sources[f.slice(0, -5)] = read(path.join(srcDir, f));
+fs.writeFileSync(path.join(out, "region_info.json"), JSON.stringify(buildInfo(info, read(path.join(root, "content", "region_claims.yaml")) ?? {}, sources, regions)));
 // Optional: the site works without it and says the area is not simulated yet (ADR 0011).
 const probe = path.join(root, "content", "probe", "als.json");
 if (fs.existsSync(probe)) fs.copyFileSync(probe, path.join(out, "probe.json"));

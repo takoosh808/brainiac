@@ -48,4 +48,13 @@ assert shard["schema"] == "result-shard/1" and shard["preset_id"] == "als" and s
 assert len(shard["results_hash"]) == 12 and len(shard["regions"]) == 80
 assert precompute.assemble("als", {}, ["k2", "k1"])["results_hash"] == shard["results_hash"], "order of the run keys must not matter"
 
-print("PASS: G1-G4 grid, point shape and sizes, no evoked without a block, shard assembly")
+# G5 connectivity summary: motor pair is the Fisher-z mean over runs with its run-to-run range; mean is over all region pairs.
+def _fc(motor, rest):
+    f = np.full((80, 80), float(rest)); np.fill_diagonal(f, 1.0); f[0, 1] = f[1, 0] = motor
+    return f
+fs = precompute.fc_summary([_fc(0.2, 0.1), _fc(0.6, 0.3)])
+assert fs["motor_network_mean"] == round(float(np.tanh((np.arctanh(0.2) + np.arctanh(0.6)) / 2)), 3)
+assert fs["motor_network_range"] == [0.2, 0.6]
+assert np.isclose(fs["mean"], 0.2, atol=1e-3)
+
+print("PASS: G1-G5 grid, point shape and sizes, no evoked without a block, shard assembly")

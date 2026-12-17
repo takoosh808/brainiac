@@ -9,7 +9,9 @@ export interface PresetFull extends PresetLite {
 }
 export interface PresetsFile { baseline: { citations?: Citation[]; simplifications?: string[] }; presets: PresetFull[] }
 export interface AtlasRegion { name: string; centroid_mm: number[]; v_offset: number; n_verts: number; f_offset: number; n_faces: number }
-export type RegionInfo = Record<string, { name: string; does: string; source: string }>;
+export interface AreaSource { url: string; title: string; authors: string; year: string; license: string; doi?: string }
+export interface AreaInfo { name: string; unsourced: boolean; claims: { text: string; side: "both" | "L" | "R"; source: AreaSource }[]; legacy?: { does: string; source: string } }
+export type RegionInfo = Record<string, AreaInfo>;
 export interface Atlas { regions: AtlasRegion[]; buf: ArrayBuffer }
 
 const json = async <T,>(url: string): Promise<T> => {

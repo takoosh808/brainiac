@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { loadAtlas, loadCore, loadProbe, type Atlas, type ProbeTable, type PresetFull, type PresetsFile, type RegionInfo } from "./data";
+import { loadAtlas, loadCore, loadProbe, type AreaInfo, type Atlas, type ProbeTable, type PresetFull, type PresetsFile, type RegionInfo } from "./data";
 import { activityClaimShown, litGroups, pointId, probeSide, probeText, pulseWindowSec, regionEffect, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
-import { Chart } from "./Results";
+import { Chart, Connectivity, Spectrum } from "./Results";
 import Citations from "./Citations";
+import About from "./About";
 import type { BrainView, Glow } from "./Brain3D";
 import Logo from "./Logo";
 
@@ -19,7 +20,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 function useRoute() {
   const [h, setH] = useState(location.hash);
   useEffect(() => { const on = () => setH(location.hash); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
-  return h.startsWith("#/citations") ? "citations" : "sim";
+  return h.startsWith("#/citations") ? "citations" : h.startsWith("#/about") ? "about" : "sim";
 }
 
 /** Shareable state: ?s=3&stim=tms&side=R&gap=40. Anything out of range is ignored. */
@@ -28,17 +29,44 @@ function fromUrl() {
   return { step: n("s", 0, 5, 0), gap: n("gap", 0, 100, 0), stim: (q.get("stim") === "tms" ? "tms" : "none") as Stim, side: (q.get("side") === "R" ? "R" : "L") as Side };
 }
 
+function AreaText({ about, region }: { about: AreaInfo; region: string }) {
+  const link = (url: string) => <a href={url} target="_blank" rel="noreferrer">Source</a>;
+  const claims = about.claims.filter((c) => c.side === "both" || region.endsWith(`_${c.side}`));
+  if (claims.length) return <>{claims.map((c) => <p key={c.text}>{c.text} {link(c.source.url)}</p>)}</>;
+  if (about.legacy) return <p>{about.legacy.does} {link(about.legacy.source)}</p>;
+  return <p>{about.unsourced ? "We did not find a good source for what this area does." : "Not written yet."}</p>;
+}
+
+function Inspect({ atlas, region, name, about, onClose }: { atlas: Atlas; region: string; name: string; about: RegionInfo[string]; onClose: () => void }) {
+  const solo = useMemo(() => ({ ...atlas, regions: atlas.regions.filter((r) => r.name === region) }), [atlas, region]);
+  const view = useMemo<BrainView>(() => ({ glow: new Map(), pulse: null, selected: region, gap: 0, yaw: region.endsWith("_L") ? 1.0 : -1.0 }), [region]);
+  return (
+    <dialog className="inspect" aria-labelledby="inspecth" ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={onClose}>
+      <div className="areahead"><h2 id="inspecth">{name}</h2><form method="dialog"><button className="btn">Close</button></form></div>
+      <div className="inspectbody">
+        <div><Brain3D solo atlas={solo} view={view} label={`3D wireframe of one brain area: ${name}.`} reduced={reducedMotion()} nameOf={() => name} onSelect={() => {}} probing={false} /></div>
+        <div className="inspecttext">
+          <AreaText about={about} region={region} />
+          <p>The simulation models this area's activity, not what it does.</p>
+          <p><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice.</p>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 export default function App() {
   const route = useRoute();
   const [core, setCore] = useState<{ preset: PresetFull; presets: PresetsFile; shards: Shard[]; info: RegionInfo } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [inspecting, setInspecting] = useState<string | null>(null);
   useEffect(() => {
-    if (!picked) return;
+    if (!picked || inspecting) return;
     document.getElementById("area")?.scrollIntoView({ block: "nearest" });
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPicked(null); };
     addEventListener("keydown", esc);
     return () => removeEventListener("keydown", esc);
-  }, [picked]);
+  }, [picked, inspecting]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [probeData, setProbeData] = useState<ProbeTable | "loading" | "failed">("loading");
   const table = typeof probeData === "string" ? null : probeData;
@@ -54,12 +82,19 @@ export default function App() {
   const select = (region: string | null) => { setPicked(region); const s = probeSide(region); if (s) setSide(s); if (probing && region) place(region); };
 
   useEffect(() => {
-    // Independent requests start together; the 3D shapes never block the text and numbers.
     loadCore().then(setCore, (e) => setError(String(e)));
-    void import("./Brain3D"); // start the 3D code alongside the shapes, not after them
-    loadAtlas().then(setAtlas, () => setAtlas(null));
-    loadProbe().then(setProbeData, () => setProbeData("failed"));
   }, []);
+  const ready = core !== null;
+  useEffect(() => {
+    // The 3D code and shapes are the heaviest downloads, so they start only once the text and numbers are on screen.
+    if (!ready) return;
+    const t = setTimeout(() => {
+      void import("./Brain3D");
+      loadAtlas().then(setAtlas, () => setAtlas(null));
+      loadProbe().then(setProbeData, () => setProbeData("failed"));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [ready]);
   useEffect(() => { if (location.hash === "#/results") document.getElementById("results")?.scrollIntoView(); }, [route, core]);
 
   const view: BrainView | null = useMemo(() => {
@@ -73,7 +108,8 @@ export default function App() {
   }, [core, step, stim, side, gap, picked, init, probing, probe, table]);
 
   if (error) return <p className="page">The data could not be loaded ({error}). Reload the page to try again.</p>;
-  if (!core || !view) return <p className="page">Loading the model results…</p>;
+  // The disclaimer is the largest text on a phone, so it is on screen while the results load.
+  if (!core || !view) return <div className="page"><p>Loading the model results…</p><p><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice. The pull-apart control is a viewing aid and is not part of the model.</p></div>;
   const { preset, presets, shards, info } = core;
   const nameOf = nameIn(info);
 
@@ -103,14 +139,15 @@ export default function App() {
           <a href="#/" aria-current={route === "sim" ? "page" : undefined}>Simulator</a>
           <a href="#/results">Results</a>
           <a href="#/citations" aria-current={route === "citations" ? "page" : undefined}>Citations</a>
+          <a href="#/about" aria-current={route === "about" ? "page" : undefined}>About</a>
         </nav>
       </header>
 
-      {route === "citations" ? <Citations presets={presets} preset={preset} info={info} table={table} /> : (
+      {route === "about" ? <About /> : route === "citations" ? <Citations presets={presets} preset={preset} info={info} table={table} /> : (
         <>
           <main id="top">
             <Suspense fallback={<div className="loading">Loading the 3D brain…</div>}>
-              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} onSelect={select} probing={probing} /> : <div className="loading">Loading the 3D brain…</div>}
+              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} onSelect={select} onInspect={setInspecting} probing={probing} /> : <div className="loading">Loading the 3D brain…</div>}
             </Suspense>
 
             <div aria-live="polite" className="area-slot">
@@ -120,14 +157,17 @@ export default function App() {
                   <section className="areacard" id="area" aria-labelledby="areah">
                     <div className="areahead"><h2 id="areah">{nameOf(picked)}</h2><button className="btn" onClick={() => setPicked(null)}>Close</button></div>
                     <h3>What it does</h3>
-                    <p>{about.does} <a href={about.source} target="_blank" rel="noreferrer">Source</a></p>
+                    <AreaText about={about} region={picked} />
                     <h3>Right now</h3>
                     {probing && picked === probe && !probeSide(probe) && (cell ? probeText(cell, preset, step) : [probeData === "loading" ? "Magnetic probe: loading the result for this area…" : "Magnetic probe: the result for this area could not be loaded. Reload the page to try again."]).map((t) => <p key={t}>{t}</p>)}
                     {regionEffect({ preset, region: picked, step, stim, side, healthy: val(0), als: val(step), pulse: evoked(step) }).map((t) => <p key={t}>{t}</p>)}
+                    <button className="btn inspectbtn" onClick={() => setInspecting(picked)}>Inspect this area</button>
                   </section>
                 );
               })()}
             </div>
+
+            {inspecting && atlas && <Suspense fallback={null}><Inspect atlas={atlas} region={inspecting} name={nameOf(inspecting)} about={info[baseOf(inspecting)]} onClose={() => setInspecting(null)} /></Suspense>}
 
             <aside className="rail" id="controls" aria-label="Controls">
               <div>
@@ -178,7 +218,7 @@ export default function App() {
               <span>{step === 0 ? "healthy baseline" : claim ? `${act(step) >= act(0) ? "+" : ""}${f1(act(step) - act(0))} against healthy` : "no claim about activity at this setting"}</span>
               {stim === "tms" && <span>pulse response +{f1(evoked(step))} Hz</span>}
             </div></div>
-            <p className="hint">Drag to turn. Scroll to zoom. Click an area to learn about it.</p>
+            <p className="hint">Drag to turn. Scroll to zoom. Click an area to learn about it. Hold and drag an area to inspect it.</p>
             <p className="disc"><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice. The pull-apart control is a viewing aid and is not part of the model.</p>
             <div className="bar">
               <label htmlFor="gap">Pull apart<small>Brain halves and areas</small></label>
@@ -202,6 +242,16 @@ export default function App() {
                 </tbody></table>
               </details>
             </div>
+            {(stim === "none" || step === 0) && <div className="box"><h3>Rhythms in the {area} motor area</h3>
+              <details><summary>Advanced: show the frequency chart</summary>
+                <Spectrum freqs={P(step, "none").psd.freqs_hz} healthy={P(0, "none").psd.values[i01]} als={P(step, "none").psd.values[i01]} step={step} area={area} />
+              </details>
+            </div>}
+            {stim === "none" && P(0, "none").metrics.fc_summary && <div className="box"><h3>Do the two motor areas work together?</h3>
+              <details><summary>Advanced: show the connectivity scores</summary>
+                <Connectivity steps={shards.map((_, s) => P(s, "none").metrics.fc_summary)} step={step} />
+              </details>
+            </div>}
             <div className="box"><h3>In plain words</h3>
               {text.map((t, k) => <p key={k} className="sum">{t}</p>)}
               <p className="based">Based on the sources and simplifications listed on the <a href="#/citations">Citations page</a>. Severity setting {step} is {sev === 0 ? "the healthy baseline" : `${Math.round(sev * 100)}% on the model's severity scale`}.</p>
@@ -213,7 +263,7 @@ export default function App() {
               </ul>
             </div>
           </section>
-          <footer>Brainiac preview · free, no sign-up · for learning only · <a href="#/citations">Sources and simplifications</a></footer>
+          <footer>Brainiac preview · free, no sign-up · for learning only · <a href="#/citations">Sources and simplifications</a> · <a href="#/about">About and disclaimer</a></footer>
         </>
       )}
     </>

@@ -31,8 +31,8 @@ main { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
 #stage:active { cursor: grabbing; }
 /* horseshoe magnet; the hotspot is between its poles */
 #stage.probing, #stage.probing:active { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath d='M6 28V14a10 10 0 0 1 20 0v14h-6V14a4 4 0 0 0-8 0v14z' fill='%23c8f31d' stroke='%23050605' stroke-width='2'/%3E%3Cpath d='M6 21h6v7H6zM20 21h6v7h-6z' fill='%23ffffff' stroke='%23050605' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 16 28, crosshair; }
-#stage canvas { display: block; width: 100%; height: 100%; }
-#tip { position: absolute; z-index: 8; pointer-events: none; background: var(--surface); border: 1px solid var(--hair-2); color: var(--text); font-size: 13px; font-weight: 400; padding: 4px 8px; border-radius: 6px; display: none; white-space: nowrap; }
+#stage canvas, .solo-stage canvas { display: block; width: 100%; height: 100%; }
+.tip { position: absolute; z-index: 8; pointer-events: none; background: var(--surface); border: 1px solid var(--hair-2); color: var(--text); font-size: 13px; font-weight: 400; padding: 4px 8px; border-radius: 6px; display: none; white-space: nowrap; }
 
 /* control panel */
 .rail { position: absolute; left: 24px; top: 80px; bottom: 96px; width: 344px; background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; z-index: 5; overflow: auto; }
@@ -73,6 +73,16 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 44px; back
 .probe { font-size: 13px; line-height: 20px; font-weight: 400; color: var(--text-2); margin-top: 8px; }
 select#pick { width: 100%; min-height: 44px; font: inherit; font-size: 14px; font-weight: 400; color: var(--text); background: var(--bg); border: 1px solid var(--hair-2); border-radius: 12px; padding: 0 12px; }
 label.lab { display: block; }
+
+/* one area on its own */
+.inspect { width: min(960px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 12px 20px 20px; background: var(--surface); color: var(--text); border: 1px solid var(--hair-2); border-radius: 16px; font-size: 14px; line-height: 20px; font-weight: 400; }
+.inspect::backdrop { background: rgba(5, 6, 5, 0.8); }
+.inspectbody { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; margin-top: 12px; }
+.solo-stage { position: relative; height: min(56vh, 520px); touch-action: none; cursor: grab; border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; }
+.inspect .viewctl { position: static; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.inspecttext p + p { margin-top: 12px; }
+.inspecttext a { color: var(--accent); text-underline-offset: 3px; display: inline-block; padding: 12px 0; }
+.areacard .inspectbtn { margin-top: 12px; width: 100%; border: 1px solid var(--hair-2); }
 
 /* readout and hints */
 .viewctl { position: absolute; right: 24px; top: 232px; z-index: 5; display: grid; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; }
@@ -118,10 +128,15 @@ td, th { padding: 4px 16px 4px 0; border-bottom: 1px solid var(--hair); text-ali
 td:not(:first-child) { font-family: var(--mono); }
 footer { border-top: 1px solid var(--hair); padding: 32px; font-size: 13px; color: var(--text-3); text-align: center; font-weight: 400; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: 14px; pointer-events: none; }
-#stage[data-nogl]::after { content: "Your browser could not start the 3D view. The controls and the written results below still work."; position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; color: var(--text-3); }
+.flat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 72px 16px 140px; cursor: auto !important; touch-action: auto !important; }
+#stage.flat { padding-left: 380px; }
+.flat svg { width: min(100%, 520px); min-height: 0; flex: 1; }
+.flat circle { cursor: pointer; }
+.flat p { font-size: 13px; color: var(--text-2); text-align: center; max-width: 52ch; font-weight: 400; }
+.solo-stage.flat { padding: 24px; }
 
 /* sources page */
-.page { max-width: 880px; margin: 0 auto; padding: 112px 32px 64px; }
+.page { max-width: 880px; margin: 0 auto; padding: 112px 32px 64px; overflow-wrap: anywhere; }
 .page h1 { font-size: 40px; line-height: 44px; margin-bottom: 8px; }
 .page h2 { font-size: 20px; line-height: 28px; font-weight: 400; margin: 40px 0 8px; letter-spacing: -0.01em; }
 .page p, .page li { font-size: 15px; line-height: 24px; color: var(--text); }
@@ -140,10 +155,15 @@ footer { border-top: 1px solid var(--hair); padding: 32px; font-size: 13px; colo
   .card { min-width: 0; text-align: left; }
   .chart text { font-size: 20px; }
   .hint { display: none; }
+  #stage.flat { padding: 72px 16px 16px; }
   .areacard { position: static; order: 1; width: auto; max-height: none; border-radius: 0; border-width: 1px 0 0; padding: 12px 16px 20px; }
   .viewctl { position: static; order: 1; grid-template-columns: 1fr 1fr; border-radius: 0; border-width: 1px 0 0; }
+  .inspectbody { grid-template-columns: 1fr; } .solo-stage { height: 42vh; }
   header { padding: 0 16px; } nav a:nth-child(n+3) { display: none; }
   section.res { padding: 48px 16px; }
 }
 @media (max-width: 420px) { header { padding: 0 12px; } .brand { gap: 8px; } .brand svg { width: 36px; height: 36px; } nav a { padding: 8px 6px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.tablewrap { overflow-x: auto; }
+.tablewrap th, .tablewrap td { text-align: left; padding: 6px 14px 6px 0; font-weight: 400; }
+.tablewrap tr.now > * { color: var(--accent); }

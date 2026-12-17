@@ -46,3 +46,6 @@ web/public/data/
 
 # Cloudflare CLI state
 .wrangler/
+
+# Source PDFs (publisher copyright)
+content/sources/*.pdf

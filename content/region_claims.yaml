@@ -1,0 +1,308 @@
+Precentral:
+- text: The primary motor cortex controls voluntary movement of the body.
+  side: both
+  source: PMC9221422
+  quote: the primary motor cortex (M1) has been a conventional target for rTMS to treat motor symptoms, such as hemiplegia
+    and spasticity, as it controls the voluntary movement of the body.
+  status: approved
+- text: The primary motor cortex is part of the pathway that generates long‑latency stretch responses.
+  side: both
+  source: PMC4164001
+  quote: a transcortical pathway through primary motor cortex to the generation and functional sophistication of the long‑latency
+    stretch response.
+  status: approved
+- text: Stimulation of the primary motor cortex with TMS may help people recover motor function after a stroke.
+  side: both
+  source: PMC9549351
+  quote: repetitive TMS (rTMS) of the primary motor cortex (M1) is considered a promising intervention for post‑stroke motor
+    rehabilitation.
+  status: approved
+Frontal_Mid_2:
+- text: The dorsolateral prefrontal cortex is involved in feeling pain and in controlling pain.
+  side: both
+  source: PMC13292397
+  quote: During both acute and chronic pain and in placebo analgesia, we identified remarkably similar activation patterns
+    predominantly within Brodmann areas 8, 9, and 46
+  status: approved
+- text: The dorsolateral prefrontal cortex helps manage uncertainty, movement, and control heart rate.
+  side: both
+  source: PMC12272092
+  quote: the dlPFC is a high‑level cortical centre where uncertainty management, movement facilitation, and cardiovascular
+    control processes are intertwined and integrated
+  status: approved
+- text: Stimulating the left dorsolateral prefrontal cortex helps the brains of people recovering from strokes with connectivity.
+  side: L
+  source: PMC10228699
+  quote: excitatory TMS over the left hemisphere DLPFC was significantly better in improving global cognition
+  status: approved
+Frontal_Inf_Orb_2:
+- text: The right inferior frontal gyrus is consistently linked to freezing of gait in Parkinson’s disease.
+  side: R
+  source: PMC13719531
+  quote: We identified a significant convergent cluster in the right inferior frontal gyrus (IFG) pars opercularis/dorsolateral
+    prefrontal cortex in PD freezers compared with nonfreezers.
+  status: approved
+- text: The left inferior frontal gyrus helps combine vocal elements into complex, hierarchically structured sentences.
+  side: L
+  source: PMC12847335
+  quote: These connections enable humans to combine a limited set of vocal elements into infinitely diverse, hierarchically
+    structured sequences.
+  status: approved
+- text: In people at risk for bipolar disorder, the inferior frontal gyrus has larger gray matter volume, which may support
+    better emotion regulation.
+  side: both
+  source: PMC10917220
+  quote: At-risk individuals exhibited larger gray matter volume and increased functional activities in IFG compared with
+    low-risk controls, which might result from an adaptive brain compensation to support emotion regulation as an aspect of
+    psychological resilience.
+  status: approved
+- text: Stimulating the inferior frontal gyrus with tDCS can change its functional connectivity with other brain regions.
+  side: both
+  source: PMC11200721
+  quote: Overall, studies that combined fMRI and tDCS showed widespread changes in functional connectivity at both local and
+    distant brain regions.
+  status: approved
+Supp_Motor_Area:
+- text: The supplementary motor area helps control voluntary movement and planning.
+  side: both
+  source: PMC8053652
+  quote: Removal of the SMA typically causes a transient inability to perform non-stimulus-driven, voluntary actions.
+  status: approved
+- text: The supplementary motor area is involved in motor recovery after stroke.
+  side: both
+  source: PMC13083030
+  quote: The supplementary motor area (SMA), a critical hub for motor control and functional brain reorganization, plays a
+    pivotal role in recovery.
+  status: approved
+- text: Stimulation of the supplementary motor area can improve language and balance after stroke.
+  side: both
+  source: PMC13086594
+  quote: Across studies, rTMS interventions targeting the SMA or modulating SMA-related networks improved motor and language
+    outcomes in stroke patients.
+  status: approved
+- text: Damage to the supplementary motor area can cause weakness and speech problems that often recover within weeks.
+  side: both
+  source: PMC9414816
+  quote: Recovery time of supplementary motor area syndrome in extra-axial tumors could be within 1-7 weeks, shorter than
+    intra-axial tumors (2-9 weeks).
+  status: approved
+Olfactory:
+- text: It receives signals directly from the olfactory bulbs and helps you tell different smells apart and remember them.
+  side: both
+  source: PMC5272922
+  quote: It receives direct input from the olfactory bulbs and participates in odor discrimination, association, and learning
+  status: approved
+- text: It stores scary smells as memory so that you can react when you smell danger later.
+  side: both
+  source: PMC3985029
+  quote: the olfactory cortex stores threat codes as acquired associative representations (AARs) formed via aversive life
+    experiences, thereby enabling encoding of threat cues during sensory processing
+  status: approved
+Frontal_Sup_Medial:
+- text: The medial prefrontal cortex helps us read and understand other people’s thoughts.
+  side: both
+  source: PMC12101719
+  quote: The medial prefrontal cortex (mPFC) is thought to play a central role in human social perception, cognition, and
+    behavior. In adults, the mPFC is involved in representing and interpreting the mental states in self and others.
+  status: approved
+- text: It is important for planning actions and predicting the outcomes of those actions.
+  side: both
+  source: PMC9294389
+  quote: Electrophysiological recordings of mPFC neurons in rats performing delayed non-matching-to position (DNMTP) and other
+    complex decision making tasks have revealed populations of neurons with activity related to actions and outcomes that
+    underlie these behaviors.
+  status: approved
+Frontal_Med_Orb:
+- text: The ventromedial prefrontal cortex helps us decide what we like and how much we value things.
+  side: both
+  source: PMC10602746
+  quote: When choosing between economic options, the vmPFC is thought to guide decision by encoding value signals that reflect
+    the motivational relevance of the options on a common scale.
+  status: approved
+- text: The same part of the brain also gives value to social ideas and rules, helping people make social choices.
+  side: both
+  source: PMC10602746
+  quote: the vmPFC may also assign values to social factors and principles, thereby guiding social decision-making.
+  status: approved
+- text: When this area is too active, it can make people feel more scared by bad things and less happy about good things,
+    a pattern seen in depression.
+  side: both
+  source: PMC10084434
+  quote: over-activation of the caudal subcallosal region of vmPFC, area 25, but not neighbouring area 32, heightens reactivity
+    to negatively valenced stimuli whilst blunting responsivity to positively valenced stimuli.
+  status: approved
+- text: In thinking about ourselves, the ventromedial prefrontal cortex gives more importance to things that are personally
+    meaningful, like our goals or close friends.
+  side: both
+  source: PMC3707083
+  quote: 'the vMPFC may contribute to assign personal value or significance to self-related contents: stimuli and mental representations
+    that refer or relate to the self tend to be assigned unique value or significance, and the function of the vMPFC may precisely
+    be to evaluate or represent such significance.'
+  status: approved
+OFCmed:
+- text: The medial orbitofrontal cortex signals the value of expected rewards.
+  side: both
+  source: PMC7749795
+  quote: The human medial orbitofrontal cortex represents many different types of reward, and the lateral orbitofrontal cortex
+    represents non-reward and punishment.
+  status: approved
+- text: It helps keep emotional and reward states online for decision making.
+  side: both
+  source: PMC7749795
+  quote: the orbitofrontal cortex has a special role in emotion and decision-making in part because as a cortical area it
+    can implement attractor networks useful in maintaining reward and emotional states online, and in decision-making.
+  status: approved
+OFCant:
+- text: The orbitofrontal cortex evaluates how much a reward is worth and helps decide what to do.
+  side: both
+  source: PMC7749795
+  quote: The orbitofrontal cortex in primates including humans is the key brain area in emotion, and in the representation
+    of reward value and in non-reward, that is not obtaining an expected reward.
+  status: approved
+- text: It is active during language tasks that involve social and emotional understanding.
+  side: both
+  source: PMC10969001
+  quote: The OFC plays a relevant role in the adaptive neurobiological function of language; (2) the neurobiological mechanisms
+    beyond linguistic and speech processes complement and interplay with the language-unique processes to achieve successful
+    comprehension and production in the changing communicative contexts.
+  status: approved
+- text: Some neurons in the orbitofrontal cortex signal economic risk and help make good choices.
+  side: both
+  source: PMC4451954
+  quote: Here we outline a clear definition of economic risk derived from economic theory and focus on two experiments in
+    which we have shown subpopulations of single neurons in the orbitofrontal cortex of rhesus macaques that code either economic
+    risk per se or an error-related risk signal, namely a risk prediction error.
+  status: approved
+- text: When the orbitofrontal cortex connects too much with other parts of the brain, it can contribute to depression.
+  side: both
+  source: PMC7749795
+  quote: The concept is advanced that an important brain region in depression is the orbitofrontal cortex, with depression
+    related to over-responsiveness and over-connectedness of the non-reward-related lateral orbitofrontal cortex, and to under-responsiveness
+    and under-connectivity of the reward-related medial orbitofrontal cortex.
+  status: approved
+OFCpost:
+- text: It is a key area that stores the value of rewards and how much a person likes them.
+  side: both
+  source: PMC7749795
+  quote: The human medial orbitofrontal cortex represents many different types of reward, and the lateral orbitofrontal cortex
+    represents non-reward and punishment.
+  status: approved
+Insula:
+- text: The insula combines feelings about the body with emotions to help us understand others.
+  side: both
+  source: PMC13066175
+  quote: The insular cortex (IC) is anatomically and functionally well positioned to support this integration, as it receives
+    interoceptive input and connects sensory, limbic, and autonomic systems.
+  status: approved
+Cingulate_Ant:
+- text: The ACC mixes thinking, feeling, body signals, and heart control to help us respond to threats
+  side: both
+  source: PMC13555341
+  quote: The anterior cingulate cortex (ACC) integrates cognitive, emotional, interoceptive, and autonomic information and
+    serves as a key hub in anxiety‑related circuits.
+  status: approved
+- text: If the ACC is gone, monkeys cannot learn to help others, though they can still do it if already learned
+  side: both
+  source: PMC7314188
+  quote: removal of the anterior cingulate cortex (ACC) prevents monkeys from learning what actions are prosocial but does
+    not stop them carrying out previously learned prosocial behaviors.
+  status: approved
+- text: People with Crohn's disease have smaller and thinner ACC brain tissue and more folds in the cortex
+  side: both
+  source: PMC7994700
+  quote: In terms of morphology, a decrease in gray matter volume and cortical thickness was observed along with an increase
+    in local gyrification index.
+  status: approved
+Cingulate_Post:
+- text: The posterior cingulate cortex lights up when people think about themselves and goes dim when they focus on the present
+  side: both
+  source: PMC3788347
+  quote: posterior cingulate cortex (PCC). The majority of studies have employed cognitive tasks such as judgment about trait
+    adjectives or mind wandering, that have been associated with increased PCC activity. Conversely, tasks that share an element
+    of present-centered attention (being "on task"), ranging from working memory to meditation, have been associated with
+    decreased PCC activity.
+  status: approved
+- text: PCC activity may reflect a part of thinking that gets you caught up in your own experience
+  side: both
+  source: PMC3788347
+  quote: PCC activity may represent a sub-component cognitive process of self-reference - "getting caught up in" one's experience.
+    For example, getting caught up in a drug craving or a particular viewpoint.
+  status: approved
+Calcarine:
+- text: Neurons in V1 can change how strong they fire after a person has seen a new picture many times.
+  side: both
+  source: PMC8841555
+  quote: Stimulus-selective response plasticity (SRP) is a robust and lasting modification of primary visual cortex (V1) that
+    occurs in response to exposure to novel visual stimuli.
+  status: approved
+Occipital_Sup:
+- text: 'This area may help with judging motion: in one study, it was more strongly linked to a parietal area during a moving-dot
+    task in people who play action video games.'
+  side: L
+  source: PMC11674965
+  quote: heightened functional connectivity-both undirected and directed-between the left superior occipital gyrus and the
+    left superior parietal lobule during a moving-dot discrimination decision-making task.
+  status: approved
+Frontal_Inf_Oper:
+- text: In brain scans, part of this area was more active when people processed words that form a phrase than when they processed
+    a list of words.
+  side: L
+  source: 10.3389_fpsyg.2015.01818
+  status: approved
+Rectus:
+- text: One study linked left-right differences in this area to empathy and social skills. A link like this does not show
+    that the area causes them.
+  side: both
+  source: 10.1093_cercor_bhac184
+  status: approved
+Cuneus:
+- text: In a study of people with a sleep disorder, this area and its neighbor the precuneus appeared to be a hub in a brain
+    network linked to thinking skills.
+  side: both
+  source: 10.1007_s00259-021-05205-6
+  status: approved
+Frontal_Inf_Tri:
+- text: This area is part of Broca's area. In a small study, it was usually larger on the side of the brain the person used
+    for language.
+  side: both
+  source: 10.1073_pnas.93.2.719
+  status: approved
+Rolandic_Oper:
+- text: This area may help combine signals from inside the body, like your heartbeat, with signals from outside, like what
+    you see.
+  side: both
+  source: 10.1111_ejn.13567
+  status: approved
+Cingulate_Mid:
+- text: This area is involved in choosing movements, including based on whether the result is likely to be rewarding or unpleasant.
+  side: both
+  source: 10.1016_j.jchemneu.2016.01.010
+  status: approved
+Lingual:
+- text: People with a stroke limited to this area have had problems with vision, color and memory, which suggests it may help
+    with those.
+  side: both
+  source: 10.1176_appi.neuropsych.20230182
+  status: approved
+Occipital_Mid:
+- text: In a brain scan study, this area responded differently to faces and tools depending on what people were paying attention
+    to, even when they were not fully aware of the pictures.
+  side: both
+  source: 10.1016_j.concog.2013.02.007
+  status: approved
+Frontal_Sup_2:
+- text: Stimulating this area during brain surgery could interrupt difficult hand tasks, which suggests it helps control complex
+    movements and using both hands together.
+  side: both
+  source: 10.1016_j.neuroscience.2011.01.047
+  status: approved
+- text: Different parts of this area are connected to different brain networks, including ones involved in movement and in
+    thinking.
+  side: both
+  source: 10.1016_j.neuroimage.2013.04.011
+  status: approved
+OFClat:
+- text: This area may be more involved when you have to hold back a response that used to be rewarded.
+  side: both
+  source: 10.1093_cercor_10.3.308
+  status: approved

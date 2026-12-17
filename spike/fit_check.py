@@ -21,8 +21,7 @@ def cut(nodes):
     return keep
 
 
-ALS3_PARAMS, ALS3_KEEP = als_change(3)
-ALS5_PARAMS, ALS5_KEEP = als_change(5)
+ALS = {step: als_change(step) for step in range(1, 6)}
 # name -> (params, per-node Cmat keep factor or None). Same seed = same initial conditions, so conditions pair by seed.
 # als_stepK = the ALS preset (content/presets.yaml) at severity step K.
 # SPIKE-ONLY PLACEHOLDERS (rule 1, not product values): lesion0 = Precentral_L disconnected;
@@ -32,8 +31,7 @@ CANDIDATES = {
     "rs": (dict(mue_ext_mean=1.57, mui_ext_mean=1.6, sigma_ou=0.09, b=5.0, signalV=2), None),
     "lesion0": (EVO0, cut([0])),
     "als_spike": ({**EVO0, "ext_inh_current": inh(PRECENTRAL, -0.5)}, None),
-    "als_step3": ({**EVO0, **ALS3_PARAMS}, ALS3_KEEP),
-    "als_step5": ({**EVO0, **ALS5_PARAMS}, ALS5_KEEP),
+    **{f"als_step{s}": ({**EVO0, **p}, keep) for s, (p, keep) in ALS.items()},
 }
 RUN = dict(dt=0.2, duration=5 * 60 * 1000)
 

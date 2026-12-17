@@ -1,5 +1,5 @@
 """Tests T1-T2 from the B-3 eng review (master-eng-review-20261210-232818), plus loader rejection cases.
-Run: .venv/Scripts/python test_als_preset.py   (assert-script style, like test_determinism.py)
+Run: spike/.venv/Scripts/python tests/test_als_preset.py   (assert-script style, like test_determinism.py)
 T3 (fingerprint) was dropped with fingerprint(): cached results are named by sim.run_key."""
 import copy
 import numpy as np

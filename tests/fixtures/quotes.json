@@ -1,0 +1,8 @@
+[
+  {"why": "exact", "ok": true, "quote": "the primary motor cortex controls voluntary movement of the body", "passage": "In humans the primary motor cortex controls voluntary movement of the body."},
+  {"why": "non-breaking space and newline", "ok": true, "quote": "the primary motor cortex controls voluntary movement of the body", "passage": "the primary\u00a0motor cortex\ncontrols voluntary   movement of the body"},
+  {"why": "ligature", "ok": true, "quote": "the region is specifically involved in fine finger movement", "passage": "the region is speci\ufb01cally involved in \ufb01ne \ufb01nger movement"},
+  {"why": "en dash and curly apostrophe", "ok": true, "quote": "the brain's sensory-motor strip is active during planned movement", "passage": "the brain\u2019s sensory\u2013motor strip is active during planned movement"},
+  {"why": "too short to prove anything", "ok": false, "quote": "the primary motor cortex", "passage": "the primary motor cortex controls voluntary movement of the body"},
+  {"why": "reworded", "ok": false, "quote": "the primary motor cortex controls all voluntary movement of the body", "passage": "the primary motor cortex controls voluntary movement of the body"}
+]

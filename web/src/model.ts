@@ -9,9 +9,20 @@ export interface PresetLite {
   mechanism: { drive_regions: string[]; stages: Stage[]; steps: Step[] };
 }
 export interface Point {
-  metrics: { region_activity: number[]; evoked_window_rate_hz?: number[] };
+  metrics: { region_activity: number[]; evoked_window_rate_hz?: number[]; fc_summary?: FcSummary };
   timeseries: { regions: number[]; dt_ms: number; values: number[][] };
+  psd: { freqs_hz: number[]; values: number[][] };
 }
+/** Power curves as [x, y] in 0..1: x is frequency up to maxHz, y is log power on the range shared by all curves, so they can be compared. */
+export function spectrumPoints(freqs: number[], curves: number[][], maxHz: number): [number, number][][] {
+  const n = freqs.filter((f) => f <= maxHz).length;
+  const logs = curves.map((c) => c.slice(0, n).map((p) => Math.log10(Math.max(p, 1e-12))));
+  const lo = Math.min(...logs.flat()), span = Math.max(...logs.flat()) - lo || 1;
+  return logs.map((c) => c.map((v, i) => [freqs[i] / maxHz, (v - lo) / span]));
+}
+
+export interface FcSummary { mean: number; motor_network_mean?: number; motor_network_range?: [number, number] }
+
 export interface Shard { regions: string[]; points: Record<string, Point> }
 
 export const pointId = (sev: number, stim: Stim, side: Side) =>
