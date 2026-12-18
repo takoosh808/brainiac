@@ -128,6 +128,7 @@ td, th { padding: 4px 16px 4px 0; border-bottom: 1px solid var(--hair); text-ali
 td:not(:first-child) { font-family: var(--mono); }
 footer { border-top: 1px solid var(--hair); padding: 32px; font-size: 13px; color: var(--text-3); text-align: center; font-weight: 400; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: 14px; pointer-events: none; }
+.loading[role="alert"] { padding: 0 24px 0 392px; text-align: center; }  /* clear of the controls rail */
 .flat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 72px 16px 140px; cursor: auto !important; touch-action: auto !important; }
 #stage.flat { padding-left: 380px; }
 .flat svg { width: min(100%, 520px); min-height: 0; flex: 1; }
@@ -155,6 +156,7 @@ footer { border-top: 1px solid var(--hair); padding: 32px; font-size: 13px; colo
   .card { min-width: 0; text-align: left; }
   .chart text { font-size: 20px; }
   .hint { display: none; }
+  .loading[role="alert"] { position: static; order: 1; padding: 88px 16px 8px; }
   #stage.flat { padding: 72px 16px 16px; }
   .areacard { position: static; order: 1; width: auto; max-height: none; border-radius: 0; border-width: 1px 0 0; padding: 12px 16px 20px; }
   .viewctl { position: static; order: 1; grid-template-columns: 1fr 1fr; border-radius: 0; border-width: 1px 0 0; }

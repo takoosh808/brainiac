@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { loadAtlas, loadCore, loadProbe, type AreaInfo, type Atlas, type ProbeTable, type PresetFull, type PresetsFile, type RegionInfo } from "./data";
 import { activityClaimShown, litGroups, pointId, probeSide, probeText, pulseWindowSec, regionEffect, severities, summary, targetName, type Shard, type Side, type Stim } from "./model";
 import { Chart, Connectivity, Spectrum } from "./Results";
@@ -17,10 +17,18 @@ const QUICK: [string, number][] = [["Healthy", 0], ["Mild", 2], ["Moderate", 3],
 const f1 = (x: number) => x.toFixed(1);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// A 3D chunk that fails to download must not take the text, numbers and disclaimer down with it.
+class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+const noBrain = <div className="loading" role="alert">The 3D brain could not be loaded. The controls and results still work. Reload the page to try again.</div>;
+
 function useRoute() {
   const [h, setH] = useState(location.hash);
   useEffect(() => { const on = () => setH(location.hash); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
-  return h.startsWith("#/citations") ? "citations" : h.startsWith("#/about") ? "about" : "sim";
+  return [h.startsWith("#/citations") ? "citations" : h.startsWith("#/about") ? "about" : "sim", h] as const;
 }
 
 /** Shareable state: ?s=3&stim=tms&side=R&gap=40. Anything out of range is ignored. */
@@ -56,7 +64,7 @@ function Inspect({ atlas, region, name, about, onClose }: { atlas: Atlas; region
 }
 
 export default function App() {
-  const route = useRoute();
+  const [route, hash] = useRoute();
   const [core, setCore] = useState<{ preset: PresetFull; presets: PresetsFile; shards: Shard[]; info: RegionInfo } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [inspecting, setInspecting] = useState<string | null>(null);
@@ -68,6 +76,7 @@ export default function App() {
     return () => removeEventListener("keydown", esc);
   }, [picked, inspecting]);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
+  const [atlasFailed, setAtlasFailed] = useState(false);
   const [probeData, setProbeData] = useState<ProbeTable | "loading" | "failed">("loading");
   const table = typeof probeData === "string" ? null : probeData;
   const [error, setError] = useState<string | null>(null);
@@ -90,12 +99,12 @@ export default function App() {
     if (!ready) return;
     const t = setTimeout(() => {
       void import("./Brain3D");
-      loadAtlas().then(setAtlas, () => setAtlas(null));
+      loadAtlas().then(setAtlas, () => setAtlasFailed(true));
       loadProbe().then(setProbeData, () => setProbeData("failed"));
     }, 300);
     return () => clearTimeout(t);
   }, [ready]);
-  useEffect(() => { if (location.hash === "#/results") document.getElementById("results")?.scrollIntoView(); }, [route, core]);
+  useEffect(() => { if (hash === "#/results") document.getElementById("results")?.scrollIntoView(); }, [hash, core]);
 
   const view: BrainView | null = useMemo(() => {
     if (!core) return null;
@@ -146,9 +155,9 @@ export default function App() {
       {route === "about" ? <About /> : route === "citations" ? <Citations presets={presets} preset={preset} info={info} table={table} /> : (
         <>
           <main id="top">
-            <Suspense fallback={<div className="loading">Loading the 3D brain…</div>}>
-              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} onSelect={select} onInspect={setInspecting} probing={probing} /> : <div className="loading">Loading the 3D brain…</div>}
-            </Suspense>
+            <Boundary fallback={noBrain}><Suspense fallback={<div className="loading">Loading the 3D brain…</div>}>
+              {atlas ? <Brain3D atlas={atlas} view={view} label={label} reduced={reducedMotion()} nameOf={nameOf} onSelect={select} onInspect={setInspecting} probing={probing} /> : atlasFailed ? noBrain : <div className="loading">Loading the 3D brain…</div>}
+            </Suspense></Boundary>
 
             <div aria-live="polite" className="area-slot">
               {picked && (() => {
@@ -167,7 +176,7 @@ export default function App() {
               })()}
             </div>
 
-            {inspecting && atlas && <Suspense fallback={null}><Inspect atlas={atlas} region={inspecting} name={nameOf(inspecting)} about={info[baseOf(inspecting)]} onClose={() => setInspecting(null)} /></Suspense>}
+            {inspecting && atlas && <Boundary fallback={null}><Suspense fallback={null}><Inspect atlas={atlas} region={inspecting} name={nameOf(inspecting)} about={info[baseOf(inspecting)]} onClose={() => setInspecting(null)} /></Suspense></Boundary>}
 
             <aside className="rail" id="controls" aria-label="Controls">
               <div>
