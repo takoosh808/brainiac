@@ -1,0 +1,21 @@
+# FR-8.2: regenerate the result shards by hand. The shards are an artifact; nothing is deployed.
+# The connectivity scores need the 5-minute BOLD runs (spike/fit_check.py), which this job does not make,
+# so these shards have no fc_summary. Do not deploy them until it does.
+name: precompute
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  shards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r spike/requirements.txt -e engine
+      - run: python pipeline/precompute.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: als-shards
+          path: precomputed/als/

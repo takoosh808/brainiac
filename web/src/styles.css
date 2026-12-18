@@ -16,7 +16,7 @@ a { color: inherit; }
 .skip:focus { top: 12px; }
 
 /* header */
-header { position: absolute; inset: 0 0 auto 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; z-index: 10; background: linear-gradient(var(--bg) 40%, transparent); }
+header { position: absolute; inset: 0 0 auto 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 10; background: linear-gradient(var(--bg) 40%, transparent); }
 .brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; color: var(--text); }
 .brand svg { color: var(--accent); display: block; }
 .tag { font-family: var(--mono); font-size: 12px; font-weight: 400; line-height: 16px; color: var(--text-2); border: 1px solid var(--hair-2); padding: 2px 8px; border-radius: 6px; margin-left: 4px; }
@@ -26,7 +26,8 @@ nav a:hover { color: var(--text); background: var(--raised); }
 nav a[aria-current] { color: var(--text); }
 nav a[aria-current]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--accent); border-radius: 2px; }
 
-main { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
+/* #top is the simulator only: the About and Citations pages are also <main> and must scroll. */
+main#top { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
 #stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 #stage:active { cursor: grabbing; }
 /* horseshoe magnet; the hotspot is between its poles */
@@ -35,7 +36,7 @@ main { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
 .tip { position: absolute; z-index: 8; pointer-events: none; background: var(--surface); border: 1px solid var(--hair-2); color: var(--text); font-size: 13px; font-weight: 400; padding: 4px 8px; border-radius: 6px; display: none; white-space: nowrap; }
 
 /* control panel */
-.rail { position: absolute; left: 24px; top: 80px; bottom: 96px; width: 344px; background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; z-index: 5; overflow: auto; }
+.rail { position: absolute; left: 24px; top: 80px; bottom: 20px; width: 344px; background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; z-index: 5; overflow: auto; }
 h1 { font-size: 28px; line-height: 32px; letter-spacing: -0.02em; font-weight: 300; }
 h1 em { font-style: normal; color: var(--text-2); }
 .lede { color: var(--text-2); font-size: 14px; line-height: 20px; font-weight: 400; margin-top: 8px; }
@@ -63,7 +64,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 44px; back
 
 /* selected area */
 .area-slot { display: contents; }
-.areacard { position: absolute; right: 24px; top: 80px; width: 320px; max-height: calc(100% - 236px); overflow: auto; z-index: 7; background: var(--surface); border: 1px solid var(--hair-2); border-radius: 16px; padding: 12px 20px 20px; font-size: 14px; line-height: 20px; font-weight: 400; }
+/* the readout keeps the top right corner; the area card starts under it */
+.areacard { position: absolute; right: 24px; top: 224px; width: 320px; max-height: calc(100% - 440px); overflow: auto; z-index: 7; background: var(--surface); border: 1px solid var(--hair-2); border-radius: 16px; padding: 12px 20px 20px; font-size: 14px; line-height: 20px; font-weight: 400; }
 .areahead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .areahead h2 { font-size: 18px; line-height: 24px; font-weight: 500; }
 .areacard h3 { font-size: 13px; line-height: 16px; font-weight: 400; color: var(--text-3); margin: 16px 0 4px; }
@@ -79,26 +81,35 @@ label.lab { display: block; }
 .inspect::backdrop { background: rgba(5, 6, 5, 0.8); }
 .inspectbody { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; margin-top: 12px; }
 .solo-stage { position: relative; height: min(56vh, 520px); touch-action: none; cursor: grab; border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; }
-.inspect .viewctl { position: static; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.inspect .viewctl { position: static; display: grid; width: auto; grid-template-columns: 1fr 1fr; margin-top: 8px; }
 .inspecttext p + p { margin-top: 12px; }
 .inspecttext a { color: var(--accent); text-underline-offset: 3px; display: inline-block; padding: 12px 0; }
 .areacard .inspectbtn { margin-top: 12px; width: 100%; border: 1px solid var(--hair-2); }
 
 /* readout and hints */
-.viewctl { position: absolute; right: 24px; top: 232px; z-index: 5; display: grid; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; }
+.viewctl { position: absolute; left: 392px; right: 24px; bottom: 148px; margin: 0 auto; width: max-content; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; }
 .hud { position: absolute; right: 24px; top: 80px; z-index: 5; pointer-events: none; }
-.card { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 16px 20px; text-align: right; min-width: 232px; }
+.hud:hover, .hud:focus-within { z-index: 9; }
+.card { background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 16px 20px; text-align: right; min-width: 232px; }
 .card .area { display: block; font-size: 13px; line-height: 16px; font-weight: 400; color: var(--text-3); }
 .card b { display: block; font-family: var(--mono); font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: -0.05em; color: var(--accent); font-variant-numeric: tabular-nums; }
-.card span { display: block; color: var(--text-2); font-size: 13px; line-height: 20px; font-weight: 400; }
+.card > span { display: block; color: var(--text-2); font-size: 13px; line-height: 20px; font-weight: 400; }
 .card .area + b + span { margin-top: 0; }
 .hint { position: absolute; left: 392px; right: 280px; top: 88px; z-index: 3; text-align: center; font-size: 13px; color: var(--text-3); pointer-events: none; font-weight: 400; }
 .disc { position: absolute; left: 392px; right: 24px; bottom: 96px; z-index: 4; font-size: 13px; line-height: 20px; color: var(--text-2); text-align: center; pointer-events: none; font-weight: 400; }
+.hint, .disc { text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); }
 .disc b { color: var(--text); font-weight: 500; }
 .bar { position: absolute; left: 392px; right: 24px; bottom: 20px; z-index: 5; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 8px 24px; }
 .bar label { font-size: 14px; font-weight: 500; white-space: nowrap; }
 .bar label small { display: block; font-size: 12px; color: var(--text-3); font-weight: 400; }
 .bar .ticks { margin-top: -8px; font-family: var(--font); }
+
+/* meaning of a reading, on hover, focus or tap */
+.tipwrap { position: relative; display: inline-block; pointer-events: auto; cursor: help; text-decoration: underline dotted var(--text-3); text-underline-offset: 4px; }
+.tiptext { visibility: hidden; position: absolute; left: 0; top: 100%; z-index: 20; width: 240px; padding: 8px 12px; background: var(--raised); border: 1px solid var(--hair-2); border-radius: 8px; color: var(--text); font: 400 13px/20px var(--font); letter-spacing: 0; text-align: left; white-space: normal; text-decoration: none; }
+.tiptext.end { left: auto; right: 0; }
+.tipwrap:hover > .tiptext, .tipwrap:focus > .tiptext { visibility: visible; }
+.tipwrap.off > .tiptext { visibility: hidden; }
 
 /* results */
 section.res { padding: 80px 32px; border-top: 1px solid var(--hair); max-width: 1160px; margin: 0 auto; }
@@ -147,7 +158,7 @@ footer { border-top: 1px solid var(--hair); padding: 32px; font-size: 13px; colo
 .page .note { display: block; margin-top: 4px; }
 
 @media (max-width: 980px) {
-  main { height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; }
+  main#top { height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; }
   #stage { position: relative; height: 58vh; min-height: 400px; order: 1; }
   .rail { position: static; width: auto; order: 3; border-radius: 0; border-width: 1px 0 0; overflow: visible; }
   .bar { position: relative; left: auto; right: auto; bottom: auto; order: 2; border-radius: 0; border-width: 1px 0 0; grid-template-columns: 1fr; gap: 0; padding: 12px 16px; }
@@ -156,15 +167,18 @@ footer { border-top: 1px solid var(--hair); padding: 32px; font-size: 13px; colo
   .card { min-width: 0; text-align: left; }
   .chart text { font-size: 20px; }
   .hint { display: none; }
+  .card .tiptext.end { left: 0; right: auto; }
+  /* Holds the 3D view's place while it loads, so the controls below do not jump (layout shift). */
+  .loading:not([role="alert"]) { position: static; order: 1; height: calc(max(58vh, 400px) + 149px); flex: none; }
   .loading[role="alert"] { position: static; order: 1; padding: 88px 16px 8px; }
   #stage.flat { padding: 72px 16px 16px; }
   .areacard { position: static; order: 1; width: auto; max-height: none; border-radius: 0; border-width: 1px 0 0; padding: 12px 16px 20px; }
-  .viewctl { position: static; order: 1; grid-template-columns: 1fr 1fr; border-radius: 0; border-width: 1px 0 0; }
+  .viewctl { position: static; order: 1; display: grid; grid-template-columns: 1fr 1fr; width: auto; margin: 0; border-radius: 0; border-width: 1px 0 0; }
   .inspectbody { grid-template-columns: 1fr; } .solo-stage { height: 42vh; }
   header { padding: 0 16px; } nav a:nth-child(n+3) { display: none; }
   section.res { padding: 48px 16px; }
 }
-@media (max-width: 420px) { header { padding: 0 12px; } .brand { gap: 8px; } .brand svg { width: 36px; height: 36px; } nav a { padding: 8px 6px; } }
+@media (max-width: 420px) { .tiptext { width: 200px; } header { padding: 0 12px; } .brand { gap: 8px; } .brand svg { width: 36px; height: 36px; } nav a { padding: 8px 6px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .tablewrap { overflow-x: auto; }
 .tablewrap th, .tablewrap td { text-align: left; padding: 6px 14px 6px 0; font-weight: 400; }

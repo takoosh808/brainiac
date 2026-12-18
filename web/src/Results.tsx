@@ -1,3 +1,4 @@
+import Tip from "./Tip";
 import { blockMean, pulseWindowSec, spectrumPoints, type FcSummary } from "./model";
 
 interface ChartProps { healthy: number[]; als: number[]; step: number; area: string; compare: boolean; window: [number, number] | null }
@@ -53,7 +54,7 @@ export function Connectivity({ steps, step }: { steps: (FcSummary | undefined)[]
     <>
       <p>Functional connectivity is how closely two brain areas' simulated activity rises and falls together over time. Here it is measured on a slow, blood-flow-like signal similar to an fMRI scan. A score near 1 means the left and right motor areas rise and fall together. Near 0 means no clear pattern. Below 0 means one tends to rise when the other falls.</p>
       <div className="tablewrap"><table>
-        <thead><tr><th scope="col">Setting</th><th scope="col">Average score</th><th scope="col">Lowest to highest of 6 runs</th></tr></thead>
+        <thead><tr><th scope="col">Setting</th><th scope="col"><Tip text="Near 1: the two areas rise and fall together. Near 0: no clear pattern.">Average score</Tip></th><th scope="col"><Tip end text="How far the score moved between 6 repeat runs. If two ranges overlap, the difference may be chance.">Lowest to highest of 6 runs</Tip></th></tr></thead>
         <tbody>{steps.map((s, i) => s?.motor_network_mean !== undefined && s.motor_network_range && (
           <tr key={i} aria-current={i === step || undefined} className={i === step ? "now" : undefined}>
             <th scope="row">{i === 0 ? "Healthy" : `ALS, setting ${i}`}{i === step && " (now)"}</th>

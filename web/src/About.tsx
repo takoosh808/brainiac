@@ -12,7 +12,7 @@ export default function About() {
       <h2>Disclaimer</h2>
       <p><strong>This is a simulation, not a person.</strong> It does not diagnose, predict what will happen to anyone, or give medical advice or treatment advice. It leaves out most of what happens in a real brain and a real illness. If you are worried about your health or someone else's, talk to a doctor.</p>
       <h2>More</h2>
-      <p>The papers, the simplifications and the limits are on the <a href="#/citations">Citations page</a>. <a href="#/">Back to the simulator</a>.</p>
+      <p>The papers, the simplifications and the limits are on the <a href="#/citations">Citations page</a>.</p>
     </main>
   );
 }

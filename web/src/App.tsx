@@ -6,6 +6,7 @@ import Citations from "./Citations";
 import About from "./About";
 import type { BrainView, Glow } from "./Brain3D";
 import Logo from "./Logo";
+import Tip from "./Tip";
 
 // Loaded on demand: the 3D code is the heaviest part and the text and numbers do not need it.
 const Brain3D = lazy(() => import("./Brain3D"));
@@ -146,7 +147,7 @@ export default function App() {
         <a className="brand" href="#/"><Logo size={52} />Brainiac<span className="tag">preview</span></a>
         <nav aria-label="Main">
           <a href="#/" aria-current={route === "sim" ? "page" : undefined}>Simulator</a>
-          <a href="#/results">Results</a>
+          <a href="#/results" onClick={() => document.getElementById("results")?.scrollIntoView() /* no hashchange if already there */}>Results</a>
           <a href="#/citations" aria-current={route === "citations" ? "page" : undefined}>Citations</a>
           <a href="#/about" aria-current={route === "about" ? "page" : undefined}>About</a>
         </nav>
@@ -199,6 +200,13 @@ export default function App() {
                 <input type="range" min={0} max={5} step={1} value={step} onChange={(e) => setStep(+e.target.value)} aria-label="Severity setting, 0 is healthy, 5 is the strongest" />
                 <div className="ticks" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((n) => <span key={n}>{n}</span>)}</div>
               </fieldset>
+              <div>
+                <p className="lab">What the colours mean</p>
+                <div className="keys" aria-live="polite">
+                  {keys.map(([k, t, s, on]) => <div key={k} className={on ? "live" : ""}><i style={{ color: colour(k) }} /><p>{t}<span>{s}</span></p></div>)}
+                </div>
+                <p className="note">A colour is bright when it is lit at this setting. Dim areas are not highlighted, but the model may still change their links. Click one to see.</p>
+              </div>
               <fieldset>
                 <legend>Stimulate</legend>
                 <div className="seg">
@@ -213,19 +221,15 @@ export default function App() {
                   {shards[0].regions.map((r) => <option key={r} value={r}>{nameOf(r)}</option>)}
                 </select>
               </div>
-              <div>
-                <p className="lab">What is lit</p>
-                <div className="keys" aria-live="polite">
-                  {keys.map(([k, t, s, on]) => <div key={k} className={on ? "live" : ""}><i style={{ color: colour(k) }} /><p>{t}<span>{s}</span></p></div>)}
-                </div>
-              </div>
             </aside>
 
             <div className="hud"><div className="card">
               <span className="area">{side === "L" ? "Left" : "Right"} motor area</span>
-              <b>{f1(act(step))} Hz</b>
-              <span>{step === 0 ? "healthy baseline" : claim ? `${act(step) >= act(0) ? "+" : ""}${f1(act(step) - act(0))} against healthy` : "no claim about activity at this setting"}</span>
-              {stim === "tms" && <span>pulse response +{f1(evoked(step))} Hz</span>}
+              <b><Tip end text="How often the model's neurons in this area fire, on average. Hz means times a second. Higher means more active in the model. It is not a measurement from a person.">{f1(act(step))} Hz</Tip></b>
+              <span>{step === 0 ? <Tip end text="The model with no ALS changes. Other settings are compared with this.">healthy baseline</Tip>
+                : claim ? <Tip end text="The difference from the healthy simulation, in times a second. The model adds this extra drive on purpose, to copy overactivity reported in ALS.">{`${act(step) >= act(0) ? "+" : ""}${f1(act(step) - act(0))} against healthy`}</Tip>
+                : <Tip end text="The model was not built or tested to say how activity changes here, so do not compare this number with healthy.">no claim about activity at this setting</Tip>}</span>
+              {stim === "tms" && <span><Tip end text="Extra firing just after each burst of magnetic pulses, compared with no pulses. Its size comes from the model's settings.">pulse response +{f1(evoked(step))} Hz</Tip></span>}
             </div></div>
             <p className="hint">Drag to turn. Scroll to zoom. Click an area to learn about it. Hold and drag an area to inspect it.</p>
             <p className="disc"><b>A simulation, not a person.</b> It does not diagnose, predict what happens to anyone, or give medical advice. The pull-apart control is a viewing aid and is not part of the model.</p>
@@ -241,22 +245,22 @@ export default function App() {
           <section className="res" id="results" aria-labelledby="rh">
             <h2 id="rh">What changed</h2>
             <div className="box chartbox">
-              <h3>Activity in the {area} motor area over 8 seconds</h3>
+              <h3><Tip text="How the area's firing goes up and down during one simulated run. Small wiggles are chance.">Activity in the {area} motor area over 8 seconds</Tip></h3>
               <Chart healthy={shards[0].points[pointId(0, stim, side)].timeseries.values[i01]} als={P(step, stim).timeseries.values[i01]} step={step} area={area} compare={stim === "none" || step === 0} window={stim === "tms" && tms ? pulseWindowSec(tms) : null} />
               <details><summary>Show the numbers</summary>
                 <table><tbody>
                   <tr><th /><th>Healthy</th><th>ALS setting {step}</th></tr>
-                  <tr><td>{side === "L" ? "Left" : "Right"} motor area (Hz)</td><td>{f1(act(0))}</td><td>{f1(act(step))}</td></tr>
-                  {stim === "tms" && <tr><td>Response to pulses (Hz)</td><td>{step === 0 ? f1(evoked(0)) : "not compared"}</td><td>{f1(evoked(step))}</td></tr>}
+                  <tr><td><Tip text="Average firing over the run, in times a second.">{side === "L" ? "Left" : "Right"} motor area (Hz)</Tip></td><td>{f1(act(0))}</td><td>{f1(act(step))}</td></tr>
+                  {stim === "tms" && <tr><td><Tip text="Extra firing just after each pulse burst, compared with no pulses.">Response to pulses (Hz)</Tip></td><td>{step === 0 ? f1(evoked(0)) : "not compared"}</td><td>{f1(evoked(step))}</td></tr>}
                 </tbody></table>
               </details>
             </div>
-            {(stim === "none" || step === 0) && <div className="box"><h3>Rhythms in the {area} motor area</h3>
+            {(stim === "none" || step === 0) && <div className="box"><h3><Tip text="How much of the activity is slow and how much is fast. We make no claim about differences here.">Rhythms in the {area} motor area</Tip></h3>
               <details><summary>Advanced: show the frequency chart</summary>
                 <Spectrum freqs={P(step, "none").psd.freqs_hz} healthy={P(0, "none").psd.values[i01]} als={P(step, "none").psd.values[i01]} step={step} area={area} />
               </details>
             </div>}
-            {stim === "none" && P(0, "none").metrics.fc_summary && <div className="box"><h3>Do the two motor areas work together?</h3>
+            {stim === "none" && P(0, "none").metrics.fc_summary && <div className="box"><h3><Tip text="Whether the left and right motor areas rise and fall at the same times in the model.">Do the two motor areas work together?</Tip></h3>
               <details><summary>Advanced: show the connectivity scores</summary>
                 <Connectivity steps={shards.map((_, s) => P(s, "none").metrics.fc_summary)} step={step} />
               </details>

@@ -24,8 +24,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install pyyaml
+      - run: pip install -e engine
       - run: python tests/test_area_text.py
+      - run: python pipeline/validate.py  # FR-8.1: presets.yaml against its schema
   secrets:  # NFR-SEC-4: full git history. No bundle scan: a build needs the untracked precomputed/ shards.
     runs-on: ubuntu-latest
     steps:
