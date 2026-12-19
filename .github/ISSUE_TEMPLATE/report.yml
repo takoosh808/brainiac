@@ -1,0 +1,15 @@
+name: Report a problem
+description: A wrong or unsupported statement, or something on the site that does not work.
+title: "Report: "
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Do not include your name, school, age, health details or anything else about you or another person.
+  - type: textarea
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Which page or brain area?
